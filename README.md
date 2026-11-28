@@ -95,21 +95,33 @@ uv run alembic history                  # migration zinciri
 FastApi-Python/
 ├── pyproject.toml, uv.lock          # bağımlılıklar
 ├── alembic.ini                      # Alembic ayarları (bağlantı adresi .env'den gelir)
-├── migrations/
-│   ├── env.py                       # DB_URL'i content_creator.db'den alır
-│   └── versions/                    # şema değişiklikleri (baseline, add durum, ...)
+├── migrations/                      # şema değişiklikleri (Alembic)
+├── docs/mimari.drawio               # sistem akış şeması
+├── scripts/                         # elle çalıştırılan araçlar: yukle, eval, denemeler
 ├── src/content_creator/
 │   ├── main.py                      # FastAPI app, router'ları birleştirir
-│   ├── db.py                        # SQLAlchemy engine (Neon)
-│   ├── depo.py                      # boto3 istemcisi (S3 uyumlu depo)
-│   ├── modeller.py                  # Pydantic şemaları
-│   └── routers/
-│       ├── icerikler.py             # /icerikler
-│       └── dosyalar.py              # /yukle, /dosyalar, /link
+│   ├── api/                         # KAPI: endpoint'ler ve Pydantic şemaları
+│   │   ├── semalar.py
+│   │   ├── icerikler.py             # /icerikler
+│   │   ├── dosyalar.py              # /yukle, /dosyalar, /link
+│   │   └── sor.py                   # /sor (RAG)
+│   ├── rag/                         # BEYİN: bilgi tabanı mantığı
+│   │   ├── alim.py                  # dosya → parça → Neon
+│   │   ├── parcala.py               # markdown / boyut / AST ile bölme
+│   │   ├── ozetle.py                # Gemini ile fonksiyon açıklamaları
+│   │   ├── arama.py                 # anlam + kelime araması, RRF
+│   │   └── cevap.py                 # kaynaklı cevap üretimi
+│   ├── modeller/                    # ARAÇLAR: yapay zekâ modelleri
+│   │   ├── llm.py                   # Gemini
+│   │   ├── embed.py                 # bge-m3
+│   │   └── gorsel.py                # Qwen3-VL (4-bit, GPU)
+│   └── altyapi/                     # TEMEL: veritabanı ve depo
+│       ├── db.py                    # SQLAlchemy engine (Neon)
+│       └── depo.py                  # boto3 istemcisi (S3 uyumlu depo)
 └── veri/                            # yerel veriler (GitHub'a gitmez)
 ```
 
-Bağımlılık yönü tek taraflı: `main` → `routers` → `db` / `depo` / `modeller`. Alttaki modüller üsttekileri import etmez.
+Bağımlılık yönü tek taraflı: `main` → `api` → `rag` → `modeller` → `altyapi`. Alttaki katmanlar üsttekileri import etmez.
 
 ---
 

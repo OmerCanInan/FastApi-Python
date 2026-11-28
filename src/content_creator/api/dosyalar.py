@@ -4,9 +4,9 @@ from fastapi import APIRouter, HTTPException, Query, UploadFile
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-from content_creator.db import engine
-from content_creator.depo import BUCKET, s3
-from content_creator.modeller import Dosya
+from content_creator.altyapi.db import engine
+from content_creator.altyapi.depo import BUCKET, s3
+from content_creator.api.semalar import Dosya
 
 router = APIRouter(tags=["Dosyalar"])
 

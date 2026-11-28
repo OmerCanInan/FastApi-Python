@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import text
 
-from content_creator.db import engine
-from content_creator.modeller import Icerik, IcerikGirdi
+from content_creator.altyapi.db import engine
+from content_creator.api.semalar import Icerik, IcerikGirdi
 
 router = APIRouter(prefix="/icerikler", tags=["İçerikler"])
 

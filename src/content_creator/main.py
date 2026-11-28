@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from content_creator.routers import dosyalar, icerikler, sor
+from content_creator.api import dosyalar, icerikler, sor
 
 app = FastAPI(title="Content Creator API")
 app.include_router(icerikler.router)

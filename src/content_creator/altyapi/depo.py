@@ -3,7 +3,7 @@ import os
 import boto3
 from botocore.config import Config
 
-from content_creator import db  # noqa: F401  (.env'in yüklenmesi için)
+from content_creator.altyapi import db  # noqa: F401  (.env'in yüklenmesi için)
 
 BUCKET = os.environ["S3_BUCKET"]
 

@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from content_creator.llm import uret
+from content_creator.modeller.llm import uret
 
 
 class FonksiyonAciklamasi(BaseModel):

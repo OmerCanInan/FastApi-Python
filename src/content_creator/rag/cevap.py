@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
-from content_creator.bilgi import ara
-from content_creator.llm import uret
+from content_creator.rag.arama import ara
+from content_creator.modeller.llm import uret
 
 
 class ModelCevabi(BaseModel):

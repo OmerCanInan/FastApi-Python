@@ -2,7 +2,7 @@ import time
 
 import torch
 
-from content_creator.gorsel import fotografi_acikla, modeli_bosalt
+from content_creator.modeller.gorsel import fotografi_acikla, modeli_bosalt
 
 dosyalar = ["veri/battlefieldGameplay.jpg", "veri/SkyScanner.jpg"]
 

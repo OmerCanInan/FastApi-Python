@@ -1,4 +1,4 @@
-from content_creator.cevap import cevapla
+from content_creator.rag.cevap import cevapla
 
 sorular = [
     "Gemini hata verirse kaç kez tekrar deneniyor?",

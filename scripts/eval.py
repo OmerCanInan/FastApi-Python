@@ -4,8 +4,8 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from content_creator.cevap import cevapla
-from content_creator.llm import uret
+from content_creator.rag.cevap import cevapla
+from content_creator.modeller.llm import uret
 
 YOK = "bilgi tabanında bu bilgi yok"
 BEKLEME = 8

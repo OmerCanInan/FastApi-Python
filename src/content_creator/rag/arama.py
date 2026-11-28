@@ -1,7 +1,7 @@
 from sqlalchemy import text
 
-from content_creator.db import engine
-from content_creator.embed import vektorle
+from content_creator.altyapi.db import engine
+from content_creator.modeller.embed import vektorle
 
 
 def parcalari_kaydet(kaynak: str, metinler: list[str]) -> int:

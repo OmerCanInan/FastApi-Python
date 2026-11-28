@@ -13,3 +13,5 @@ veri/
 .env.*
 !.env.example
 *.log
+# Claude çıktıları
+Claude outputs/
