@@ -1,13 +1,11 @@
-from content_creator.rag.cevap import cevapla
+from content_creator.rag.arama import ara
 
 sorular = [
-    "Gemini hata verirse kaç kez tekrar deneniyor?",
-    "Aynı dosya iki kez yüklenirse ne olur?",
-    "Projede hangi ödeme sistemi kullanılıyor?",
+    "İçerikler listelenirken varsayılan olarak kaç kayıt geliyor, en fazla kaç tane istenebilir?",
+    "Metinleri vektöre çevirmek için hangi model kullanılıyor ve vektörler kaç boyutlu?",
 ]
 
 for soru in sorular:
-    sonuc = cevapla(soru)
-    print(f"\n? {soru}\n  {sonuc['cevap']}")
-    for k in sonuc["kaynaklar"]:
-        print(f"  ↳ {k}")
+    print(f"\n? {soru}")
+    for s in ara(soru, k=5):
+        print(f"  {s['puan']:.4f} | {s['kaynak']} #{s['sira']}")

@@ -15,8 +15,10 @@ def kod_parcalari(kaynak: str, metin: str) -> list[str]:
     aciklamalar = {f.ad: f.aciklama for f in ozet.fonksiyonlar}
     parcalar = []
     for ad, kod in kod_parcala(metin):
-        aciklama = ozet.genel if ad == "_ust" else aciklamalar.get(ad, "")
-        parcalar.append(f"Dosya: {kaynak}\nAçıklama: {aciklama}\n\n{kod}")
+        aciklama = "Üst kısım: import'lar, sabitler ve ayarlar" if ad == "_ust" else aciklamalar.get(ad, "")
+        parcalar.append(
+        f"Dosya: {kaynak}\nDosya özeti: {ozet.genel}\nAçıklama: {aciklama}\n\n{kod}"
+        )
     return parcalar
 
 
