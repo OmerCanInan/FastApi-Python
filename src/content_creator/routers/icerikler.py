@@ -15,7 +15,7 @@ def icerik_olustur(girdi: IcerikGirdi) -> Icerik:
                  "VALUES (:baslik, :platform, :adet) RETURNING *"),
             girdi.model_dump(), # Pydantic modelini sözlüğe dönüştürmek için model_dump() kullanıyoruz
         ).one()
-    return Icerik(**satir._mapping)
+    return Icerik(**satir._mapping) # Veritabanından dönen satırı bir sözlük gibi kullanmak için _mapping özelliğini kullanıyoruz ** ise sözlüğü açmak için kullanılır
 
 
 @router.get("")

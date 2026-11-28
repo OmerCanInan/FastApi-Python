@@ -23,16 +23,16 @@ async def dosya_yukle(dosya: UploadFile) -> Dosya:
                      "VALUES (:ad, :tur, :boyut, :hash, :depo_anahtari) RETURNING *"),
                 {"ad": dosya.filename, "tur": dosya.content_type,
                  "boyut": len(veri), "hash": ozet, "depo_anahtari": anahtar},
-            ).one()
+            ).one() # İlk satırı alıyoruz, çünkü RETURNING * ile eklenen satırı döndürüyoruz
             s3.put_object(
                 Bucket=BUCKET,
                 Key=anahtar,
                 Body=veri,
-                ContentType=dosya.content_type or "application/octet-stream",
+                ContentType=dosya.content_type or "application/octet-stream",  # Bilinmeyen 2'li veri tipi için varsayılan
             )
     except IntegrityError:
         raise HTTPException(status_code=409, detail="Bu dosya zaten yüklenmiş")
-    return Dosya(**satir._mapping)
+    return Dosya(**satir._mapping) # Satırı bir sözlük gibi kullanmak için _mapping özelliğini kullanıyoruz ** ise sözlüğü açmak için kullanılır
 
 
 @router.get("/dosyalar")
