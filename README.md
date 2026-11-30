@@ -16,7 +16,7 @@ Kaynaklar (kod, metin, oyun / uygulama ekran görüntüleri)
 Neon (Postgres + pgvector + tsvector)  ◄──►  FastAPI backend  ◄──  tek kullanıcılı web arayüzü
    ▲                                              │
    │                                              ▼
-GitHub Actions (haftalık cron) ──► Gemini (metin) · görsel üretim API'si · S3 uyumlu depo (dosyalar)
+GitHub Actions (haftalık cron) ──► Gemini (metin) · görsel üretim API'si · Neon Object Storage (dosyalar)
 ```
 
 Kişisel model üç katmanlı, sıfırdan eğitim yok:
@@ -61,7 +61,7 @@ Ekran görüntüleri yerelde Qwen3-VL-2B (4-bit, ~1.6 GB VRAM) ile açıklanır:
 
 ## Kurulum
 
-Gereksinimler: Python 3.12, [uv](https://docs.astral.sh/uv/), bir [Neon](https://neon.com) projesi, S3 uyumlu bir bucket, Gemini API anahtarı.
+Gereksinimler: Python 3.12, [uv](https://docs.astral.sh/uv/), bir [Neon](https://neon.com) projesi (Postgres + Object Storage bucket'ı), Gemini API anahtarı.
 Görüntü modeli için CUDA destekli bir NVIDIA GPU (torch, `pyproject.toml`'daki cu132 deposundan kurulur).
 
 ```powershell
@@ -74,7 +74,7 @@ Proje kökünde bir `.env` dosyası oluştur (GitHub'a gitmez):
 
 ```
 DATABASE_URL=postgresql://kullanici:sifre@host/neondb?sslmode=require
-S3_ENDPOINT=https://depo-adresi
+S3_ENDPOINT=https://<branch>.storage.<bolge>.neon.tech
 S3_REGION=bolge
 S3_BUCKET=bucket-adi
 S3_ACCESS_KEY=erisim-anahtari
@@ -144,7 +144,7 @@ FastApi-Python/
 │   │   └── gorsel.py                # Qwen3-VL (4-bit, GPU)
 │   └── altyapi/                     # TEMEL: veritabanı ve depo
 │       ├── db.py                    # SQLAlchemy engine (Neon)
-│       └── depo.py                  # boto3 istemcisi (S3 uyumlu depo)
+│       └── depo.py                  # boto3 istemcisi (Neon Object Storage, S3 uyumlu)
 └── veri/                            # yerel veriler (GitHub'a gitmez)
 ```
 
@@ -160,7 +160,7 @@ Bağımlılık yönü tek taraflı: `main` → `api` → `rag` → `modeller` �
 | Backend | FastAPI, Pydantic, Uvicorn |
 | Veritabanı | PostgreSQL (Neon), SQLAlchemy Core, psycopg, Alembic |
 | Arama | pgvector (HNSW), tsvector (GIN), RRF ile hibrit arama |
-| Dosya deposu | S3 uyumlu depo (Supabase Storage), boto3, presigned URL |
+| Dosya deposu | Neon Object Storage (S3 uyumlu), boto3, presigned URL |
 | LLM | Gemini API (google-genai), yapılandırılmış çıktı, retry + timeout |
 | Yerel modeller | bge-m3 (sentence-transformers), Qwen3-VL-2B (transformers, bitsandbytes 4-bit), PyTorch + CUDA 13.2 |
 | Planlanan | Görsel üretim, LoRA, agent'lar, GitHub Actions, Docker, pytest |
