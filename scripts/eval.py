@@ -64,4 +64,4 @@ for i, s in enumerate(sorular, start=1):
             print(f"     kaynaklar: {sonuc['kaynaklar']}")
     time.sleep(BEKLEME)
 
-print(f"\nSonuç: {gecen}/{len(sorular)}  (kapı: 16)")
+print(f"\nSonuç: {gecen}/{len(sorular)}  (kapı: {round(len(sorular) * 0.8)})")

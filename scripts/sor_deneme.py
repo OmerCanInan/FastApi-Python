@@ -1,11 +1,13 @@
-from content_creator.rag.arama import ara
+from content_creator.rag.cevap import cevapla
 
 sorular = [
-    "İçerikler listelenirken varsayılan olarak kaç kayıt geliyor, en fazla kaç tane istenebilir?",
-    "Metinleri vektöre çevirmek için hangi model kullanılıyor ve vektörler kaç boyutlu?",
+    "Hangi ekran görüntüsünde araç kiralama seçeneği var?",
+    "Oyun ekran görüntüsünde hangi yazılar görünüyor?",
+    "Skyscanner ekranında yapay zekâ ile ilgili bir özellik var mı?",
 ]
 
 for soru in sorular:
-    print(f"\n? {soru}")
-    for s in ara(soru, k=5):
-        print(f"  {s['puan']:.4f} | {s['kaynak']} #{s['sira']}")
+    sonuc = cevapla(soru)
+    print(f"\n? {soru}\n  {sonuc['cevap']}")
+    for k in sonuc["kaynaklar"]:
+        print(f"  ↳ {k}")

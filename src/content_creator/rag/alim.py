@@ -3,7 +3,7 @@ from pathlib import Path
 from content_creator.rag.arama import parcalari_kaydet
 from content_creator.rag.ozetle import dosya_ozetle
 from content_creator.rag.parcala import kod_parcala, metin_parcala
-
+from content_creator.modeller.gorsel import fotografi_acikla, modeli_bosalt
 
 def kod_parcalari(kaynak: str, metin: str) -> list[str]:
     try:
@@ -36,3 +36,19 @@ def dosyayi_al(dosya: Path) -> int:
     else:
         parcalar = metin_parcalari(kaynak, metin)
     return parcalari_kaydet(kaynak, parcalar)
+
+GORSEL_UZANTILARI = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def gorselleri_al(gorseller: list[Path]) -> dict[str, int]:
+    aciklamalar = {}
+    for gorsel in gorseller:
+        kaynak = gorsel.as_posix()
+        aciklamalar[kaynak] = fotografi_acikla(kaynak)
+    modeli_bosalt()
+
+    sonuc = {}
+    for kaynak, aciklama in aciklamalar.items():
+        parca = f"Dosya: {kaynak}\nTür: ekran görüntüsü\n\n{aciklama}"
+        sonuc[kaynak] = parcalari_kaydet(kaynak, [parca])
+    return sonuc

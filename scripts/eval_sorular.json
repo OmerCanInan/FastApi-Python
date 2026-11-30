@@ -98,5 +98,20 @@
     "soru": "Projede önbellek için Redis kullanılıyor mu?",
     "beklenen": "Bilgi tabanında bu bilgi yok.",
     "kaynak": null
+  },
+    {
+    "soru": "Hangi ekran görüntüsünde araç kiralama seçeneği var?",
+    "beklenen": "Skyscanner uygulamasının ekran görüntüsünde (Car Hire)",
+    "kaynak": "veri/SkyScanner.jpg"
+  },
+  {
+    "soru": "Oyun görüntüsünde hangi menü veya yazılar okunabiliyor?",
+    "beklenen": "SELECT MISSIONS, VEHICLE GARAGE gibi yazılar",
+    "kaynak": "veri/battlefieldGameplay.jpg"
+  },
+  {
+    "soru": "Uygulama ekranında yapay zekâyla arama yapılabiliyor mu?",
+    "beklenen": "Evet, Skyscanner ekranında 'Search with AI' seçeneği var",
+    "kaynak": "veri/SkyScanner.jpg"
   }
 ]
