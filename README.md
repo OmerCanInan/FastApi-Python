@@ -1,9 +1,9 @@
 # AI Content Creator
 
-Yüklediğim dosya, proje ve fotoğraflardan öğrenip **her hafta kendi kendine içerik paketi üreten** bir sistem.
-Bütçe sıfır: ücretsiz katmanlar, açık kaynak modeller ve kendi donanımım.
+Yüklediğin dosya, proje ve fotoğraflardan öğrenip **her hafta kendi kendine içerik paketi üreten** bir sistem.
+Kendi bilgisayarında, kendi API anahtarlarınla çalışır (self-hosted). Bütçe sıfır: ücretsiz katmanlar ve açık kaynak modeller.
 
-> **Durum:** Faz 1 (eğitim) · Hafta 3 (LLM + RAG) tamamlandı, RAG eval 17/20 · Hafta 4 (görüntü) devam ediyor.
+> **Durum:** Faz 1 (eğitim) · Hafta 4 (görüntü) tamamlandı, RAG eval 19/23 · Sırada Hafta 5 (agent'lar, testler, Docker).
 
 ---
 
@@ -13,14 +13,14 @@ Bütçe sıfır: ücretsiz katmanlar, açık kaynak modeller ve kendi donanımı
 Kaynaklar (kod, metin, oyun / uygulama ekran görüntüleri)
    │  dizüstü (RTX 3050, 4 GB): bge-m3 embedding, Qwen3-VL-2B (4-bit) görüntü açıklama
    ▼
-Neon (Postgres + pgvector + tsvector)  ◄──►  FastAPI backend  ◄──  tek kullanıcılı web arayüzü
+Neon (Postgres + pgvector + tsvector)  ◄──►  FastAPI backend  ◄──  web arayüzü (stil ayarları)
    ▲                                              │
    │                                              ▼
-GitHub Actions (haftalık cron) ──► Gemini (metin) · görsel üretim API'si · Neon Object Storage (dosyalar)
+GitHub Actions (haftalık cron) ──► Gemini (metin) · Cloudflare Workers AI (görsel) · Neon Object Storage
 ```
 
-Kişisel model üç katmanlı, sıfırdan eğitim yok:
-**RAG** (bilgi) → **stil profili + few-shot** (ses) → yeterli veri birikince **LoRA** (stil).
+Kişiselleştirme iki katmanlı, model eğitimi yok:
+**RAG** (bilgi: ne söylenecek) → **stil profili + few-shot** (ses: nasıl söylenecek, arayüzden ayarlanır).
 
 ---
 
@@ -57,11 +57,16 @@ Soru:     soru → anlam araması (pgvector) + kelime araması (tsvector) → RR
 Ekran görüntüleri yerelde Qwen3-VL-2B (4-bit, ~1.6 GB VRAM) ile açıklanır: tür, ekrandaki yazılar (çevrilmeden), öğeler ve sahne.
 4 GB VRAM'e iki model birlikte sığmadığı için modeller sırayla yüklenir ve iş bitince bellekten çıkarılır.
 
+### Görsel üretim
+
+Cloudflare Workers AI üzerinde `flux-2-klein-4b` (günde ~95 görsel ücretsiz kotayla). Referans görsel (en fazla 4) ile mevcut bir ekran görüntüsünün stilinde yeni sahne ya da düzenleme yapılabilir.
+Üretilen görseller Neon Object Storage'a (`uretilen/`) kaydedilir; prompt, seed ve model `uretilen_gorseller` tablosunda tutulur, böylece her görsel tekrar üretilebilir.
+
 ---
 
 ## Kurulum
 
-Gereksinimler: Python 3.12, [uv](https://docs.astral.sh/uv/), bir [Neon](https://neon.com) projesi (Postgres + Object Storage bucket'ı), Gemini API anahtarı.
+Gereksinimler: Python 3.12, [uv](https://docs.astral.sh/uv/), bir [Neon](https://neon.com) projesi (Postgres + Object Storage bucket'ı), Gemini API anahtarı, Cloudflare hesabı (Workers AI token'ı).
 Görüntü modeli için CUDA destekli bir NVIDIA GPU (torch, `pyproject.toml`'daki cu132 deposundan kurulur).
 
 ```powershell
@@ -70,21 +75,13 @@ cd FastApi-Python
 uv sync
 ```
 
-Proje kökünde bir `.env` dosyası oluştur (GitHub'a gitmez):
+`.env.example` dosyasını `.env` olarak kopyala ve kendi anahtarlarınla doldur (`.env` GitHub'a gitmez):
 
+```powershell
+cp .env.example .env
 ```
-DATABASE_URL=postgresql://kullanici:sifre@host/neondb?sslmode=require
-S3_ENDPOINT=https://<branch>.storage.<bolge>.neon.tech
-S3_REGION=bolge
-S3_BUCKET=bucket-adi
-S3_ACCESS_KEY=erisim-anahtari
-S3_SECRET_KEY=gizli-anahtar
-GEMINI_API_KEY=api-anahtari
-GEMINI_MODEL_YAZAR=model-adi
-GEMINI_MODEL_HAFIF=model-adi
-GEMINI_MODEL_ELESTIRMEN=model-adi
-HF_HUB_OFFLINE=1        # modeller bir kez indirildikten sonra
-```
+
+Anahtarlar ve model adları `.env`'den okunur; değiştirdikten sonra sunucuyu yeniden başlat. Stil ayarları ise arayüzden yapılır (Hafta 7).
 
 Tabloları Alembic ile oluştur:
 
@@ -98,8 +95,8 @@ uv run alembic upgrade head
 
 ```powershell
 uv run fastapi dev src/content_creator/main.py   # API sunucusu → http://127.0.0.1:8000/docs
-uv run scripts/yukle.py                          # bilgi tabanını doldur (README + src)
-uv run scripts/eval.py                           # RAG kalitesini ölç (20 soru)
+uv run scripts/yukle.py                          # bilgi tabanını doldur (README + src + veri/ görüntüleri)
+uv run scripts/eval.py                           # RAG kalitesini ölç (23 soru)
 ```
 
 Paket kurarken (`uv sync`, `uv add`) sunucuyu kapat; yoksa dosya izleyici `.venv` değişikliklerinde sunucuyu yeniden başlatmaya çalışır.
@@ -124,7 +121,8 @@ FastApi-Python/
 ├── alembic.ini                      # Alembic ayarları (bağlantı adresi .env'den gelir)
 ├── migrations/                      # şema değişiklikleri (Alembic)
 ├── docs/mimari.drawio               # sistem akış şeması
-├── scripts/                         # elle çalıştırılan araçlar: yukle, eval, denemeler
+├── .env.example                     # gerekli ayarların listesi (kopyala → .env)
+├── scripts/                         # elle çalıştırılan araçlar: yukle, eval, model_listesi
 ├── src/content_creator/
 │   ├── main.py                      # FastAPI app, router'ları birleştirir
 │   ├── api/                         # KAPI: endpoint'ler ve Pydantic şemaları
@@ -138,17 +136,20 @@ FastApi-Python/
 │   │   ├── ozetle.py                # Gemini ile fonksiyon açıklamaları
 │   │   ├── arama.py                 # anlam + kelime araması, RRF
 │   │   └── cevap.py                 # kaynaklı cevap üretimi
+│   ├── uretim/                      # ÜRETİM: içerik ve görsel üretimi
+│   │   └── gorseller.py             # görsel üret → depoya ve DB'ye kaydet
 │   ├── modeller/                    # ARAÇLAR: yapay zekâ modelleri
 │   │   ├── llm.py                   # Gemini
 │   │   ├── embed.py                 # bge-m3
-│   │   └── gorsel.py                # Qwen3-VL (4-bit, GPU)
+│   │   ├── gorsel.py                # Qwen3-VL (4-bit, GPU) görüntü okuma
+│   │   └── gorsel_uretici.py        # Cloudflare flux-2-klein-4b görsel üretme
 │   └── altyapi/                     # TEMEL: veritabanı ve depo
 │       ├── db.py                    # SQLAlchemy engine (Neon)
 │       └── depo.py                  # boto3 istemcisi (Neon Object Storage, S3 uyumlu)
 └── veri/                            # yerel veriler (GitHub'a gitmez)
 ```
 
-Bağımlılık yönü tek taraflı: `main` → `api` → `rag` → `modeller` → `altyapi`. Alttaki katmanlar üsttekileri import etmez.
+Bağımlılık yönü tek taraflı: `main` → `api` → `rag` / `uretim` → `modeller` → `altyapi`. Alttaki katmanlar üsttekileri import etmez.
 
 ---
 
@@ -163,7 +164,8 @@ Bağımlılık yönü tek taraflı: `main` → `api` → `rag` → `modeller` �
 | Dosya deposu | Neon Object Storage (S3 uyumlu), boto3, presigned URL |
 | LLM | Gemini API (google-genai), yapılandırılmış çıktı, retry + timeout |
 | Yerel modeller | bge-m3 (sentence-transformers), Qwen3-VL-2B (transformers, bitsandbytes 4-bit), PyTorch + CUDA 13.2 |
-| Planlanan | Görsel üretim, LoRA, agent'lar, GitHub Actions, Docker, pytest |
+| Görsel üretim | Cloudflare Workers AI (flux-2-klein-4b), httpx, Pillow |
+| Planlanan | Agent'lar, GitHub Actions, Docker, pytest, stil profili (few-shot), web arayüzü |
 
 ---
 
@@ -173,7 +175,7 @@ Bağımlılık yönü tek taraflı: `main` → `api` → `rag` → `modeller` �
 - [x] **H1:** Ortam, Python temelleri, Git/GitHub. Mini proje: klasör tarayıcı
 - [x] **H2:** HTTP, async, FastAPI, PostgreSQL, nesne depolama, Alembic. Kapı: Swagger'dan yükle, DB'de gör, linkle aç
 - [x] **H3:** LLM, Gemini, embedding, pgvector, hibrit arama, RAG. Kapı: 20 soruda ≥16 doğru ve kaynaklı (17/20)
-- [ ] **H4:** Vision (✅ Qwen3-VL), fotoğrafları RAG'e bağlama, görsel üretim, LoRA/QLoRA, TTS/ffmpeg
+- [x] **H4:** Vision (Qwen3-VL), görüntüleri RAG'e bağlama, görsel üretim (Cloudflare flux-2-klein-4b). LoRA yerine few-shot stil kararı
 - [ ] **H5:** Ajanlar, MCP, GitHub Actions cron, Docker, pytest, eval, güvenlik
 
 **Faz 2: Production**
