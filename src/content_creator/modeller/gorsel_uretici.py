@@ -24,9 +24,17 @@ def _hata_mesaji(yanit: httpx.Response) -> str:
     return "; ".join(f"{h.get('code')}: {h.get('message')}" for h in hatalar) or yanit.text
 
 
+def _referans_hazirla(yol: str, sinir: int = 512) -> bytes:
+    goruntu = Image.open(yol).convert("RGB")
+    goruntu.thumbnail((sinir - 1, sinir - 1))
+    tampon = io.BytesIO()
+    goruntu.save(tampon, format="JPEG", quality=90)
+    return tampon.getvalue()
+
+
 def gorsel_uret(prompt: str, genislik: int = 1024, yukseklik: int = 1024,
                 guidance: float | None = 7.0, referanslar: list[str] | None = None,
-                deneme: int = 3) -> bytes:
+                tohum: int | None = None, deneme: int = 3) -> bytes:
     alanlar = {
         "prompt": (None, prompt),
         "width": (None, str(genislik)),
@@ -34,11 +42,15 @@ def gorsel_uret(prompt: str, genislik: int = 1024, yukseklik: int = 1024,
     }
     if guidance is not None:
         alanlar["guidance"] = (None, str(guidance))
+    if tohum is not None:
+        alanlar["seed"] = (None, str(tohum))
+
     referanslar = referanslar or []
     if len(referanslar) > 4:
         raise ValueError("En fazla 4 referans görsel verilebilir")
     for i, yol in enumerate(referanslar):
-        alanlar[f"input_image_{i}"] = (f"referans{i}.jpg", _referans_hazirla(yol), "image/jpeg")    
+        alanlar[f"input_image_{i}"] = (f"referans{i}.jpg", _referans_hazirla(yol), "image/jpeg")
+
     son_hata = ""
     for i in range(deneme):
         try:
@@ -56,10 +68,3 @@ def gorsel_uret(prompt: str, genislik: int = 1024, yukseklik: int = 1024,
             break
         time.sleep(2 ** i)
     raise RuntimeError(f"Görsel üretilemedi: {son_hata}")
-
-def _referans_hazirla(yol: str, sinir: int = 512) -> bytes:
-    goruntu = Image.open(yol).convert("RGB")
-    goruntu.thumbnail((sinir - 1, sinir - 1))
-    tampon = io.BytesIO()
-    goruntu.save(tampon, format="JPEG", quality=90)
-    return tampon.getvalue()
