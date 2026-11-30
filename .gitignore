@@ -8,10 +8,13 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Gizli bilgiler ve yerel veriler
 .env
-veri/
 .env.*
 !.env.example
+veri/
 *.log
+
 # Claude çıktıları
 Claude outputs/
