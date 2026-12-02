@@ -120,7 +120,9 @@ FastApi-Python/
 ├── pyproject.toml, uv.lock          # bağımlılıklar
 ├── alembic.ini                      # Alembic ayarları (bağlantı adresi .env'den gelir)
 ├── migrations/                      # şema değişiklikleri (Alembic)
-├── docs/mimari.drawio               # sistem akış şeması
+├── docs/
+│   ├── sistem_akisi.drawio          # bileşenler arası akış
+│   └── fonksiyon_haritasi.drawio    # dosya dosya fonksiyon görevleri
 ├── .env.example                     # gerekli ayarların listesi (kopyala → .env)
 ├── scripts/                         # elle çalıştırılan araçlar: yukle, eval, model_listesi
 ├── src/content_creator/
