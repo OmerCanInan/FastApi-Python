@@ -71,6 +71,7 @@ def ara(soru: str, k: int = 5) -> list[dict]:
         for a in en_iyiler
     ]
 
+
 def kaynaklari_listele() -> list[str]:
     with engine.connect() as b:
         satirlar = b.execute(text("SELECT DISTINCT kaynak FROM parcalar ORDER BY kaynak")).all()

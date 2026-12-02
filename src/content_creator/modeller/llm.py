@@ -66,3 +66,20 @@ def uret(rol: str, icerik: str, sistem: str | None = None,
     raise RuntimeError(
         f"{deneme} deneme başarısız. Son hata {son_hata.code}: {son_hata.message}"
     ) from son_hata
+
+
+def istek_at(rol: str, icerik, ayar: types.GenerateContentConfig, deneme: int = 3):
+    son_hata = None
+    for i in range(deneme):
+        try:
+            return client.models.generate_content(
+                model=LLM_MODELLERI[rol], contents=icerik, config=ayar
+            )
+        except errors.APIError as hata:
+            if hata.code not in TEKRAR_DENENEBILIR:
+                raise
+            son_hata = hata
+            time.sleep(2 ** i)
+    raise RuntimeError(
+        f"{deneme} deneme başarısız. Son hata {son_hata.code}: {son_hata.message}"
+    ) from son_hata

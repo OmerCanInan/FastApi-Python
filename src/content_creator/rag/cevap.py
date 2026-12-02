@@ -21,10 +21,10 @@ SISTEM = (
 )
 
 
-def _baglam_olustur(parcalar: list[dict]) -> str:
+def _baglam_olustur(parcalar: list[dict], baslangic: int = 1) -> str:
     return "\n\n".join(
         f'<parca no="{i}" kaynak="{p["kaynak"]} #{p["sira"]}">\n{p["metin"]}\n</parca>'
-        for i, p in enumerate(parcalar, start=1)
+        for i, p in enumerate(parcalar, start=baslangic)
     )
 
 
