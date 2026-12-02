@@ -4,8 +4,8 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from content_creator.rag.cevap import cevapla
 from content_creator.modeller.llm import uret
+from content_creator.rag.cevap import cevapla
 
 YOK = "bilgi tabanında bu bilgi yok"
 BEKLEME = 8
@@ -40,6 +40,8 @@ def kaynak_dogru_mu(beklenen_kaynak: str | None, kaynaklar: list[str]) -> bool:
     if beklenen_kaynak is None:
         return not kaynaklar
     return any(k.split(" #")[0] == beklenen_kaynak for k in kaynaklar)
+
+
 sorular = json.loads(Path("scripts/eval_sorular.json").read_text(encoding="utf-8"))
 gecen = 0
 

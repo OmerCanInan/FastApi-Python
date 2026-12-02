@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 
-from content_creator.rag.cevap import cevapla
 from content_creator.api.semalar import SoruCevabi, SoruGirdi
+from content_creator.rag.cevap import cevapla
 
 router = APIRouter(tags=["Soru"])
 

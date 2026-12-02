@@ -1,9 +1,10 @@
 from pathlib import Path
 
+from content_creator.modeller.gorsel import fotografi_acikla, modeli_bosalt
 from content_creator.rag.arama import parcalari_kaydet
 from content_creator.rag.ozetle import dosya_ozetle
 from content_creator.rag.parcala import kod_parcala, metin_parcala
-from content_creator.modeller.gorsel import fotografi_acikla, modeli_bosalt
+
 
 def kod_parcalari(kaynak: str, metin: str) -> list[str]:
     try:
@@ -15,9 +16,12 @@ def kod_parcalari(kaynak: str, metin: str) -> list[str]:
     aciklamalar = {f.ad: f.aciklama for f in ozet.fonksiyonlar}
     parcalar = []
     for ad, kod in kod_parcala(metin):
-        aciklama = "Üst kısım: import'lar, sabitler ve ayarlar" if ad == "_ust" else aciklamalar.get(ad, "")
+        if ad == "_ust":
+            aciklama = "Üst kısım: import'lar, sabitler ve ayarlar"
+        else:
+            aciklama = aciklamalar.get(ad, "")
         parcalar.append(
-        f"Dosya: {kaynak}\nDosya özeti: {ozet.genel}\nAçıklama: {aciklama}\n\n{kod}"
+            f"Dosya: {kaynak}\nDosya özeti: {ozet.genel}\nAçıklama: {aciklama}\n\n{kod}"
         )
     return parcalar
 
@@ -36,6 +40,7 @@ def dosyayi_al(dosya: Path) -> int:
     else:
         parcalar = metin_parcalari(kaynak, metin)
     return parcalari_kaydet(kaynak, parcalar)
+
 
 GORSEL_UZANTILARI = {".jpg", ".jpeg", ".png", ".webp"}
 

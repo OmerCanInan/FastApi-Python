@@ -24,6 +24,7 @@ class Dosya(BaseModel):
     yuklenme: datetime
     depo_anahtari: str | None
 
+
 class SoruGirdi(BaseModel):
     soru: str = Field(min_length=3, max_length=500)
 

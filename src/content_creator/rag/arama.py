@@ -52,6 +52,7 @@ def kelime_ara(soru: str, k: int = 5) -> list[dict]:
         satirlar = baglanti.execute(sorgu, {"soru": soru, "k": k}).mappings().all()
     return [dict(s) for s in satirlar]
 
+
 RRF_K = 60
 
 

@@ -1,7 +1,8 @@
+import gc
+
 import torch
 from PIL import Image
 from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
-import gc
 
 MODEL_ADI = "Qwen/Qwen3-VL-2B-Instruct"
 
@@ -13,6 +14,7 @@ GOZLEM_SORUSU = (
     "ÖĞELER: karakterleri, nesneleri, butonları, menüleri ve simgeleri listele\n"
     "SAHNE: ekranda ne olduğunu 1-2 kısa cümleyle anlat"
 )
+
 _model = None
 _isleyici = None
 
@@ -31,9 +33,10 @@ def _model_getir():
         _isleyici = AutoProcessor.from_pretrained(MODEL_ADI)
     return _model, _isleyici
 
+
 def fotografa_sor(yol: str, soru: str, uzunluk: int = 300) -> str:
     model, isleyici = _model_getir()
-    goruntu = goruntu = _rgb_yap(Image.open(yol))
+    goruntu = _rgb_yap(Image.open(yol))
     mesajlar = [{
         "role": "user",
         "content": [
@@ -46,11 +49,12 @@ def fotografa_sor(yol: str, soru: str, uzunluk: int = 300) -> str:
         return_dict=True, return_tensors="pt",
     ).to(model.device)
     with torch.no_grad():
-                cikti = model.generate(
+        cikti = model.generate(
             **girdi, max_new_tokens=uzunluk, do_sample=False, repetition_penalty=1.15
         )
     yeni = cikti[:, girdi["input_ids"].shape[1]:]
     return isleyici.batch_decode(yeni, skip_special_tokens=True)[0].strip()
+
 
 def modeli_bosalt() -> None:
     global _model, _isleyici
@@ -59,8 +63,10 @@ def modeli_bosalt() -> None:
     gc.collect()
     torch.cuda.empty_cache()
 
+
 def fotografi_acikla(yol: str) -> str:
     return fotografa_sor(yol, GOZLEM_SORUSU, uzunluk=400)
+
 
 def _rgb_yap(goruntu: Image.Image) -> Image.Image:
     if goruntu.mode in ("RGBA", "LA") or "transparency" in goruntu.info:

@@ -56,7 +56,7 @@ def metin_parcala(metin: str, sinir: int = 1200) -> list[str]:
 TANIMLAR = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
 
-def kod_parcala(kod: str) -> list[tuple[str,str]]:
+def kod_parcala(kod: str) -> list[tuple[str, str]]:
     agac = ast.parse(kod)
     satirlar = kod.splitlines()
     ust_kisim = []

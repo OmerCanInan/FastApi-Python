@@ -6,7 +6,6 @@ app = FastAPI(title="Content Creator API")
 app.include_router(icerikler.router)
 app.include_router(dosyalar.router)
 app.include_router(sor.router)
-    
 
 
 @app.get("/", tags=["Sağlık"])

@@ -1,11 +1,11 @@
 import base64
+import io
 import os
 import time
-import io
 
-from PIL import Image
 import httpx
 from dotenv import load_dotenv
+from PIL import Image
 
 load_dotenv()
 
