@@ -55,9 +55,12 @@
     "kaynak": "src/content_creator/rag/parcala.py"
   },
   {
-    "soru": "Kod parçalarının başındaki açıklamalar nereden geliyor?",
-    "beklenen": "Gemini (hafif model) dosyanın tamamını okuyup her fonksiyon ve sınıf için Türkçe açıklama yazıyor",
-    "kaynak": "src/content_creator/rag/ozetle.py"
+    "soru": "Kod parçalarının başındaki açıklamalar nereden geliyor ve parçalara nerede ekleniyor?",
+    "beklenen": "Gemini (hafif model) dosyanın tamamını okuyup her fonksiyon için Türkçe açıklama yazıyor (ozetle.py); bu açıklamalar alim.py'deki kod_parcalari fonksiyonunda parçaların başına ekleniyor",
+    "kaynak": [
+      "src/content_creator/rag/ozetle.py",
+      "src/content_creator/rag/alim.py"
+    ]
   },
   {
     "soru": "Anlam araması ile kelime aramasının sonuçları nasıl birleştiriliyor?",
@@ -99,7 +102,7 @@
     "beklenen": "Bilgi tabanında bu bilgi yok.",
     "kaynak": null
   },
-    {
+  {
     "soru": "Hangi ekran görüntüsünde araç kiralama seçeneği var?",
     "beklenen": "Skyscanner uygulamasının ekran görüntüsünde (Car Hire)",
     "kaynak": "veri/SkyScanner.jpg"

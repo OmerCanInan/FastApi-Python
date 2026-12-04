@@ -36,13 +36,16 @@ def cevap_dogru_mu(soru: str, beklenen: str, cevap: str) -> tuple[bool, str]:
     return karar.dogru, karar.gerekce
 
 
-def kaynak_dogru_mu(beklenen_kaynak: str | None, kaynaklar: list[str]) -> bool:
-    if beklenen_kaynak is None:
+def kaynak_dogru_mu(beklenen: str | list[str] | None, kaynaklar: list[str]) -> bool:
+    if beklenen is None:
         return not kaynaklar
-    return any(k.split(" #")[0] == beklenen_kaynak for k in kaynaklar)
+    if isinstance(beklenen, str):
+        beklenen = [beklenen]
+    bulunan_dosyalar = {k.split(" #")[0] for k in kaynaklar}
+    return all(dosya in bulunan_dosyalar for dosya in beklenen)
 
 
-sorular = json.loads(Path("scripts/eval_sorular.json").read_text(encoding="utf-8"))
+sorular = json.loads(Path("evals/rag_sorular.json").read_text(encoding="utf-8"))
 gecen = 0
 
 for i, s in enumerate(sorular, start=1):
