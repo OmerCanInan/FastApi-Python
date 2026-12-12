@@ -63,22 +63,27 @@ def _araci_calistir(cagri, bulunanlar: list[dict]) -> dict:
     return {"puanlar": puanlar, "sonuc": _baglam_olustur(parcalar, baslangic)}
 
 
-KAYNAK_SATIRI = re.compile(r"KAYNAKLAR:([\d,\s]*)$")
+KAYNAK_SATIRI = re.compile(r"KAYNAKLAR:(.*)$", re.IGNORECASE)
 
 
 def _kaynaklari_ayikla(metin: str, bulunanlar: list[dict]) -> tuple[str, list[str]]:
-    eslesme = KAYNAK_SATIRI.search(metin.strip())
+    metin = metin.strip()
+    eslesme = KAYNAK_SATIRI.search(metin)
     if not eslesme:
-        return metin.strip(), []
-    cevap = metin.strip()[: eslesme.start()].strip()
+        return metin, []
+    cevap = metin[: eslesme.start()].strip()
+    etiketler = [f'{p["kaynak"]} #{p["sira"]}' for p in bulunanlar]
     kaynaklar = []
-    for n in re.findall(r"\d+", eslesme.group(1)):
-        n = int(n)
-        if 1 <= n <= len(bulunanlar):
-            p = bulunanlar[n - 1]
-            etiket = f'{p["kaynak"]} #{p["sira"]}'
-            if etiket not in kaynaklar:
-                kaynaklar.append(etiket)
+    for parca in eslesme.group(1).split(","):
+        parca = parca.strip(" .")
+        if parca.isdigit() and 1 <= int(parca) <= len(etiketler):
+            etiket = etiketler[int(parca) - 1]  # model parça numarası yazdı: "3"
+        elif parca in etiketler:
+            etiket = parca  # model kaynağın adını yazdı: "rag/cevap.py #0"
+        else:
+            continue
+        if etiket not in kaynaklar:
+            kaynaklar.append(etiket)
     return cevap, kaynaklar
 
 
