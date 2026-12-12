@@ -32,3 +32,5 @@ class SoruGirdi(BaseModel):
 class SoruCevabi(BaseModel):
     cevap: str
     kaynaklar: list[str]
+    aramalar: list[str] = []
+    istek_sayisi: int = 1
