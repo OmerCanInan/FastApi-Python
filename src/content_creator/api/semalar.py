@@ -1,5 +1,7 @@
 from datetime import datetime
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -9,10 +11,21 @@ class IcerikGirdi(BaseModel):
     adet: int = Field(default=1, ge=1, le=10)
 
 
+Durum = Literal["taslak", "onaylandi", "yayinlandi"]
+
+
 class Icerik(IcerikGirdi):
     id: int
     olusturma: datetime
     durum: str
+    metin: str = ""
+    gorsel_id: int | None = None
+
+
+class IcerikGuncelle(BaseModel):
+    """PATCH gövdesi: sadece gönderilen alanlar değişir."""
+    metin: str | None = Field(default=None, max_length=5000)
+    durum: Durum | None = None
 
 
 class Dosya(BaseModel):
