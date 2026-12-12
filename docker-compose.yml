@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    image: content-creator-api
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - hf-cache:/cache/huggingface
+      - ./veri:/app/veri
+    restart: unless-stopped
+
+    # NVIDIA GPU kullanmak istersen aşağıdaki satırların başındaki # işaretlerini kaldır:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+volumes:
+  hf-cache:
