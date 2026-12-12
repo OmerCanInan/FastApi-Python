@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from content_creator.altyapi.isler import yarim_kalanlari_kapat
-from content_creator.api import dosyalar, icerikler, isler, sor
+from content_creator.api import dosyalar, gorseller, icerikler, isler, sor
 
 # Tarayıcıdaki web arayüzünün hangi adreslerden istek atabileceği (.env: virgülle ayrılmış liste)
 CORS_ADRESLERI = [
@@ -32,6 +32,7 @@ app.include_router(icerikler.router)
 app.include_router(dosyalar.router)
 app.include_router(sor.router)
 app.include_router(isler.router)
+app.include_router(gorseller.router)
 
 
 @app.get("/", tags=["Sağlık"])

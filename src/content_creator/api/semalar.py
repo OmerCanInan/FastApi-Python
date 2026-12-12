@@ -1,5 +1,4 @@
 from datetime import datetime
-
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -59,3 +58,14 @@ class Is(BaseModel):
     sonuc: dict | None
     hata: str | None
     olusturma: datetime
+
+
+class Gorsel(BaseModel):
+    id: int
+    icerik_id: int | None
+    prompt: str
+    tohum: int
+    model: str
+    boyut: int
+    olusturma: datetime
+    link: str
