@@ -1,0 +1,18 @@
+# Git geçmişi imaja gerekmez
+.git
+
+# Yerel sanal ortam: Docker kendi ortamını kuracak
+.venv
+
+# Python'un ürettiği geçici dosyalar
+__pycache__/
+*.py[oc]
+*.log
+
+# Gizli anahtarlar ASLA imaja girmez
+.env
+.env.*
+!.env.example
+
+# Kişisel veriler imaja girmez, gerekirse dışarıdan bağlanır
+veri/

@@ -192,3 +192,27 @@ Bağımlılık yönü tek taraflı: `main` → `api` → `rag` / `uretim` → `m
 - Şema değişiklikleri sadece Alembic migration'ı ile yapılır; migration ve ilgili kod aynı commit'e girer.
 - Fotoğraflar dış servislere gönderilmez; yerelde açıklanır ve Gemini'ye sadece bu açıklama metni gider. Kod dosyaları özetlenmek için Gemini'ye gönderilir.
 - Commit mesajları İngilizce ve Conventional Commits formatında (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `build:`).
+
+---
+
+## Docker ile çalıştırma
+
+Gereksinim: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows'ta WSL2 ile). Python veya uv kurmaya gerek yok.
+
+```powershell
+Copy-Item .env.example .env     # anahtarları doldur (Docker da bu dosyayı okur)
+docker compose build            # imajı oluştur (ilk sefer ~10-15 dk, torch iniyor)
+docker compose up -d            # API → http://localhost:8000/docs
+```
+
+| Komut | Ne yapar |
+|---|---|
+| `docker compose ps` | Container çalışıyor mu |
+| `docker compose logs -f api` | Sunucu loglarını canlı izle |
+| `docker compose down` | Durdur (model cache silinmez) |
+| `docker compose up -d --build` | Kod değiştiyse imajı yenileyip yeniden başlat |
+| `docker compose run --rm api alembic upgrade head` | Migration'ları Docker içinden çalıştır |
+
+- `.env` imaja **girmez** (`.dockerignore`), sadece çalışırken okunur. `.env`'i değiştirdiysen: `docker compose up -d --force-recreate`
+- bge-m3 modeli ilk `/sor` isteğinde iner (~2 GB) ve `hf-cache` volume'unda saklanır.
+- Varsayılan olarak CPU'da çalışır.
