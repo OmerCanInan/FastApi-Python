@@ -14,6 +14,7 @@ wheels/
 .env.*
 !.env.example
 veri/
+evals/sonuclar/
 *.log
 
 # Claude çıktıları
