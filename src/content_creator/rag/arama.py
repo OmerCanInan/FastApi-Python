@@ -76,3 +76,8 @@ def kaynaklari_listele() -> list[str]:
     with engine.connect() as b:
         satirlar = b.execute(text("SELECT DISTINCT kaynak FROM parcalar ORDER BY kaynak")).all()
     return [s.kaynak for s in satirlar]
+
+
+def kaynagi_sil(kaynak: str) -> int:
+    with engine.begin() as b:
+        return b.execute(text("DELETE FROM parcalar WHERE kaynak = :kaynak"), {"kaynak": kaynak}).rowcount

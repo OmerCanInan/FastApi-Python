@@ -1,6 +1,6 @@
 import hashlib
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Response, UploadFile
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
@@ -9,6 +9,7 @@ from content_creator.altyapi.depo import BUCKET, s3
 from content_creator.altyapi.isler import calistir, is_olustur
 from content_creator.api.semalar import Dosya
 from content_creator.rag.alim import yuklenen_dosyayi_al
+from content_creator.rag.arama import kaynagi_sil
 
 router = APIRouter(tags=["Dosyalar"])
 
@@ -64,3 +65,17 @@ def dosya_linki(dosya_id: int, sure: int = Query(default=600, ge=60, le=3600)) -
         ExpiresIn=sure,
     )
     return {"link": link, "gecerlilik_sn": sure}
+
+
+@router.delete("/dosyalar/{dosya_id}", status_code=204)
+def dosya_sil(dosya_id: int) -> Response:
+    with engine.begin() as b:
+        satir = b.execute(
+            text("DELETE FROM dosyalar WHERE id = :id RETURNING ad, depo_anahtari"), {"id": dosya_id}
+        ).first()
+    if satir is None:
+        raise HTTPException(status_code=404, detail="Dosya bulunamadı")
+    if satir.depo_anahtari:
+        s3.delete_object(Bucket=BUCKET, Key=satir.depo_anahtari)
+    kaynagi_sil(f"yuklenen/{satir.ad}")  # bilgi tabanındaki parçaları da sil
+    return Response(status_code=204)
