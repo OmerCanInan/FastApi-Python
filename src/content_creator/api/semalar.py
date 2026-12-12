@@ -23,6 +23,7 @@ class Dosya(BaseModel):
     hash: str
     yuklenme: datetime
     depo_anahtari: str | None
+    is_id: str | None = None  # sadece /yukle cevabında: bilgi tabanına işleme işi
 
 
 class SoruGirdi(BaseModel):
@@ -34,3 +35,14 @@ class SoruCevabi(BaseModel):
     kaynaklar: list[str]
     aramalar: list[str] = []
     istek_sayisi: int = 1
+
+
+class Is(BaseModel):
+    is_id: str
+    tur: str
+    durum: str
+    asama: str
+    ilerleme: int
+    sonuc: dict | None
+    hata: str | None
+    olusturma: datetime

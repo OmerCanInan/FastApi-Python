@@ -1,18 +1,20 @@
 import hashlib
 
-from fastapi import APIRouter, HTTPException, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, UploadFile
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
 from content_creator.altyapi.db import engine
 from content_creator.altyapi.depo import BUCKET, s3
+from content_creator.altyapi.isler import calistir, is_olustur
 from content_creator.api.semalar import Dosya
+from content_creator.rag.alim import yuklenen_dosyayi_al
 
 router = APIRouter(tags=["Dosyalar"])
 
 
 @router.post("/yukle", status_code=201)
-async def dosya_yukle(dosya: UploadFile) -> Dosya:
+async def dosya_yukle(dosya: UploadFile, arka_plan: BackgroundTasks) -> Dosya:
     veri = await dosya.read()
     ozet = hashlib.sha256(veri).hexdigest()
     anahtar = f"yuklenenler/{ozet}"
@@ -32,7 +34,11 @@ async def dosya_yukle(dosya: UploadFile) -> Dosya:
             )
     except IntegrityError:
         raise HTTPException(status_code=409, detail="Bu dosya zaten yüklenmiş")
-    return Dosya(**satir._mapping) # Satırı bir sözlük gibi kullanmak için _mapping özelliğini kullanıyoruz ** ise sözlüğü açmak için kullanılır
+
+    # Bilgi tabanına işleme uzun sürebilir: cevabı hemen dön, işi arka planda yap
+    is_id = is_olustur("dosya_isleme")
+    arka_plan.add_task(calistir, is_id, yuklenen_dosyayi_al, dosya.filename, veri)
+    return Dosya(**satir._mapping, is_id=is_id) # Satırı bir sözlük gibi kullanmak için _mapping özelliğini kullanıyoruz ** ise sözlüğü açmak için kullanılır
 
 
 @router.get("/dosyalar")

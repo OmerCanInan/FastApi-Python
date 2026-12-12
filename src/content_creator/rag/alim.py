@@ -1,5 +1,7 @@
+import tempfile
 from pathlib import Path
 
+from content_creator.altyapi.isler import Ilerle
 from content_creator.modeller.gorsel import fotografi_acikla, modeli_bosalt
 from content_creator.rag.arama import parcalari_kaydet
 from content_creator.rag.ozetle import dosya_ozetle
@@ -30,26 +32,28 @@ def metin_parcalari(kaynak: str, metin: str) -> list[str]:
     return [f"Dosya: {kaynak}\n\n{p}" for p in metin_parcala(metin)]
 
 
-def dosyayi_al(dosya: Path) -> int:
-    kaynak = dosya.as_posix()
-    metin = dosya.read_text(encoding="utf-8")
+def metni_al(kaynak: str, metin: str) -> int:
     if not metin.strip():
         return 0
-    if dosya.suffix == ".py":
+    if kaynak.endswith(".py"):
         parcalar = kod_parcalari(kaynak, metin)
     else:
         parcalar = metin_parcalari(kaynak, metin)
     return parcalari_kaydet(kaynak, parcalar)
 
 
+def dosyayi_al(dosya: Path) -> int:
+    return metni_al(dosya.as_posix(), dosya.read_text(encoding="utf-8"))
+
+
 GORSEL_UZANTILARI = {".jpg", ".jpeg", ".png", ".webp"}
 
 
-def gorselleri_al(gorseller: list[Path]) -> dict[str, int]:
+def gorselleri_al(gorseller: list[Path], kaynaklar: list[str] | None = None) -> dict[str, int]:
+    kaynaklar = kaynaklar or [g.as_posix() for g in gorseller]
     aciklamalar = {}
-    for gorsel in gorseller:
-        kaynak = gorsel.as_posix()
-        aciklamalar[kaynak] = fotografi_acikla(kaynak)
+    for gorsel, kaynak in zip(gorseller, kaynaklar):
+        aciklamalar[kaynak] = fotografi_acikla(str(gorsel))
     modeli_bosalt()
 
     sonuc = {}
@@ -57,3 +61,27 @@ def gorselleri_al(gorseller: list[Path]) -> dict[str, int]:
         parca = f"Dosya: {kaynak}\nTür: ekran görüntüsü\n\n{aciklama}"
         sonuc[kaynak] = parcalari_kaydet(kaynak, [parca])
     return sonuc
+
+
+METIN_UZANTILARI = {
+    ".py", ".md", ".txt", ".json", ".toml", ".yaml", ".yml", ".ini", ".cfg",
+    ".js", ".ts", ".jsx", ".tsx", ".html", ".css", ".sql", ".csv", ".cs", ".java",
+}
+
+
+def yuklenen_dosyayi_al(ad: str, veri: bytes, ilerle: Ilerle) -> dict:
+    """/yukle ile gelen dosyayı bilgi tabanına işler (arka plan işi olarak çalışır)."""
+    kaynak = f"yuklenen/{ad}"
+    uzanti = Path(ad).suffix.lower()
+    if uzanti in GORSEL_UZANTILARI:
+        ilerle("Görsel açıklanıyor", 20)
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as klasor:
+            yol = Path(klasor) / f"gorsel{uzanti}"
+            yol.write_bytes(veri)
+            adet = gorselleri_al([yol], [kaynak])[kaynak]
+    elif uzanti in METIN_UZANTILARI:
+        ilerle("Metin parçalanıyor", 20)
+        adet = metni_al(kaynak, veri.decode("utf-8", errors="replace"))
+    else:
+        raise ValueError(f"'{uzanti or ad}' türündeki dosyalar henüz bilgi tabanına işlenemiyor")
+    return {"kaynak": kaynak, "parca_sayisi": adet}

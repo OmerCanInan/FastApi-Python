@@ -1,9 +1,11 @@
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from content_creator.api import dosyalar, icerikler, sor
+from content_creator.altyapi.isler import yarim_kalanlari_kapat
+from content_creator.api import dosyalar, icerikler, isler, sor
 
 # Tarayıcıdaki web arayüzünün hangi adreslerden istek atabileceği (.env: virgülle ayrılmış liste)
 CORS_ADRESLERI = [
@@ -12,7 +14,14 @@ CORS_ADRESLERI = [
     if a.strip()
 ]
 
-app = FastAPI(title="Content Creator API")
+
+@asynccontextmanager
+async def yasam_dongusu(app: FastAPI):
+    yarim_kalanlari_kapat()  # önceki çalışmada yarıda kalan işler "hata" olsun
+    yield
+
+
+app = FastAPI(title="Content Creator API", lifespan=yasam_dongusu)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ADRESLERI,
@@ -22,6 +31,7 @@ app.add_middleware(
 app.include_router(icerikler.router)
 app.include_router(dosyalar.router)
 app.include_router(sor.router)
+app.include_router(isler.router)
 
 
 @app.get("/", tags=["Sağlık"])
