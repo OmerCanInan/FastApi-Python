@@ -89,8 +89,11 @@ function bosDurum(mesaj, butonYazisi, tikla) {
   );
 }
 
+const planliEksik = (hata) => hata instanceof ApiHatasi && hata.planliEksik;
+
 // tekrarDene verilirse ve hata 5xx/bağlantı hatasıysa buton çıkar
-function hataKutusu(hata, tekrarDene) {
+function hataKutusu(hata, tekrarDene, planliMesaj) {
+  if (planliEksik(hata)) return bilgiKutusu(planliMesaj || t('app.plannedEndpoint'));
   const mesaj = hata instanceof Error ? hata.message : String(hata);
   const buton = tekrarDene && (!(hata instanceof ApiHatasi) || hata.sunucuHatasi)
     ? el('button', { type: 'button', class: 'btn btn-kucuk', onclick: tekrarDene }, t('app.retry'))
@@ -204,6 +207,7 @@ function isTakibi({ anahtar, tur, guncellendi, bitti }) {
   }
 
   function baslat(isId) {
+    clearTimeout(zamanlayici);
     localStorage.setItem(anahtar, isId);
     guncellendi({ is_id: isId, tur, durum: 'bekliyor', asama: 'İş başlatıldı...', ilerleme: 5, sonuc: null, hata: null }, null);
     sorgula(isId);

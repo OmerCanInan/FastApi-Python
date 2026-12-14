@@ -23,7 +23,7 @@ async function yenidenUret(icerikId, tohum) {
     const c = await api.gorselUret(icerikId, tohum);
     takip.baslat(c.is_id);
   } catch (hata) {
-    mesajAlani.append(hataKutusu(hata));
+    mesajAlani.append(hataKutusu(hata, null, t('gorseller.plannedGenerateNotice')));
   }
 }
 
@@ -41,17 +41,21 @@ async function yukle() {
       el('div', { style: { fontSize: '13.5px' } }, g.prompt),
       el('div', { class: 'satir arasi-acik' },
         el('span', { class: 'soluk' }, tarihSaat(g.olusturma)),
-        el('a', { href: `icerikler.html?id=${g.icerik_id}`, class: 'btn btn-hayalet btn-kucuk' }, `${t('gorseller.contentIdLabel')} #${g.icerik_id}`),
+        g.icerik_id != null
+          ? el('a', { href: `icerikler.html?id=${g.icerik_id}`, class: 'btn btn-hayalet btn-kucuk' }, `${t('gorseller.contentIdLabel')} #${g.icerik_id}`)
+          : null,
       ),
       el('div', { class: 'satir', style: { gap: '8px 14px' } },
         bilgi('gorseller.seedLabel', g.tohum),
         bilgi('gorseller.modelLabel', g.model),
         bilgi('gorseller.sizeLabel', boyut(g.boyut)),
       ),
-      el('div', { class: 'satir' },
-        el('button', { type: 'button', class: 'btn btn-kucuk', onclick: () => yenidenUret(g.icerik_id, g.tohum) }, t('gorseller.regenSameSeed')),
-        el('button', { type: 'button', class: 'btn btn-kucuk', onclick: () => yenidenUret(g.icerik_id, null) }, t('gorseller.regenNewSeed')),
-      ),
+      g.icerik_id != null
+        ? el('div', { class: 'satir' },
+            el('button', { type: 'button', class: 'btn btn-kucuk', onclick: () => yenidenUret(g.icerik_id, g.tohum) }, t('gorseller.regenSameSeed')),
+            el('button', { type: 'button', class: 'btn btn-kucuk', onclick: () => yenidenUret(g.icerik_id, null) }, t('gorseller.regenNewSeed')),
+          )
+        : null,
     )));
   } catch (hata) {
     temizleVeEkle(galeri, hataKutusu(hata, yukle));

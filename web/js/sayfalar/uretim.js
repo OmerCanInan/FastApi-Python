@@ -45,7 +45,7 @@ async function uretimiBaslat() {
     takip.baslat(cevap.is_id);
   } catch (hata) {
     gonderBtn.disabled = false;
-    if (!formHatalariniGoster(form, hata.alanHatalari)) mesajAlani.append(hataKutusu(hata, uretimiBaslat));
+    if (!formHatalariniGoster(form, hata.alanHatalari)) mesajAlani.append(hataKutusu(hata, uretimiBaslat, t('uretim.plannedNotice')));
   }
 }
 

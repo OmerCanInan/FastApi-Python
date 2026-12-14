@@ -10,6 +10,8 @@ class ApiHatasi extends Error {
     this.alanHatalari = alanHatalari;
     // 0 = bağlantı yok, 5xx = sunucu hatası. İkisinde de "Tekrar dene" gösteriyoruz.
     this.sunucuHatasi = status === 0 || status >= 500;
+    // FastAPI tanımlı olmayan route için {"detail": "Not Found"} döner (Planlı endpoint).
+    this.planliEksik = status === 404 && mesaj === 'Not Found';
   }
 }
 
