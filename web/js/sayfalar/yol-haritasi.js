@@ -69,7 +69,7 @@ form.addEventListener('submit', async (e) => {
 });
 
 // ---- Geçmiş planlar ve takvim ----
-const gecmisAlani = el('div', { class: 'alt-alta' });
+const gecmisAlani = el('div', { class: 'alt-alta', style: { gap: '6px' } });
 const takvimAlani = el('div', { class: 'kutu alt-alta' });
 
 async function planlariYukle() {
@@ -84,8 +84,7 @@ async function planlariYukle() {
     temizleVeEkle(gecmisAlani, planlar.map((p) =>
       el('button', {
         type: 'button',
-        class: 'kutu satir arasi-acik' + (p.id === seciliId ? ' secili' : ''),
-        style: { cursor: 'pointer', textAlign: 'left', width: '100%' },
+        class: 'plan-oge' + (p.id === seciliId ? ' secili' : ''),
         onclick: () => {
           seciliId = p.id;
           history.replaceState(null, '', `?id=${p.id}`);
@@ -113,11 +112,11 @@ async function takvimYukle(id) {
     temizleVeEkle(takvimAlani,
       el('h2', {}, `${t('yolHaritasi.calendarTitle')} · #${plan.id}`),
       Object.keys(gunler).sort().map((gun) =>
-        el('div', { class: 'kutu alt-alta', style: { gap: '6px', padding: '12px' } },
-          el('strong', {}, kisaGun(gun)),
+        el('div', { class: 'takvim-gun alt-alta', style: { gap: '4px' } },
+          el('div', { class: 'takvim-gun-baslik' }, kisaGun(gun)),
           gunler[gun].map((oge) => el('div', { class: 'liste-oge' },
             el('div', { class: 'satir' }, platformRozeti(oge.platform), el('span', {}, oge.konu)),
-            oge.icerik_id ? el('a', { href: `icerikler.html?id=${oge.icerik_id}`, class: 'btn btn-kucuk' }, t('yolHaritasi.goToContent')) : null,
+            oge.icerik_id ? el('a', { href: `icerikler.html?id=${oge.icerik_id}`, class: 'btn btn-hayalet btn-kucuk' }, t('yolHaritasi.goToContent')) : null,
           )),
         )),
     );
