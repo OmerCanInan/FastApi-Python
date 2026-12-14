@@ -3,8 +3,18 @@
 const govde = sayfaKur('dosyalar.html', 'dosyalar.title', 'dosyalar.description');
 
 const mesajAlani = el('div', { class: 'alt-alta' });
+const isAlani = el('div');
 const listeAlani = el('div');
 const dosyaSecici = el('input', { type: 'file', multiple: true, class: 'gizli' });
+
+const takip = isTakibi({
+  anahtar: 'acc_aktif_is_dosya',
+  tur: 'dosya_isleme',
+  guncellendi: (is, hataMesaji) => {
+    if (hataMesaji) return temizleVeEkle(isAlani, hataKutusu(hataMesaji));
+    temizleVeEkle(isAlani, isKarti(is));
+  },
+});
 
 const birakAlani = el('div', { class: 'birak-alani', tabindex: '0' },
   el('strong', {}, t('dosyalar.dropzoneTitle')),
@@ -33,8 +43,9 @@ async function yukleHepsi(dosyalar) {
     const bekliyor = bilgiKutusu(`${dosya.name}: ${t('dosyalar.uploading')}`);
     mesajAlani.append(bekliyor);
     try {
-      await api.dosyaYukle(dosya);
+      const yuklenen = await api.dosyaYukle(dosya);
       bekliyor.replaceWith(bilgiKutusu(`${dosya.name}: ${t('dosyalar.uploadSuccess')}`, 'basari'));
+      if (yuklenen && yuklenen.is_id) takip.baslat(yuklenen.is_id);
     } catch (hata) {
       // 409 hata değil, bilgi olarak gösteriliyor
       bekliyor.replaceWith(hata.status === 409
@@ -110,5 +121,5 @@ async function listeyiYukle() {
   }
 }
 
-temizleVeEkle(govde, birakAlani, dosyaSecici, mesajAlani, listeAlani);
+temizleVeEkle(govde, birakAlani, dosyaSecici, mesajAlani, isAlani, listeAlani);
 listeyiYukle();

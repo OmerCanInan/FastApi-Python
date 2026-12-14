@@ -31,24 +31,27 @@ function icerikSatiri(icerik) {
 
 async function yukle() {
   try {
+    const planlarIstegi = api.yolHaritalari().catch((hata) => (planliEksik(hata) ? null : Promise.reject(hata)));
     const [icerikler, planlar, isler] = await yukleniyorGoster(govde,
-      Promise.all([api.icerikler({ limit: 50 }), api.yolHaritalari(), api.isler()]), 4);
+      Promise.all([api.icerikler({ limit: 50 }), planlarIstegi, api.isler()]), 4);
 
     const sayi = (d) => icerikler.filter((i) => i.durum === d).length;
     const bekleyenler = icerikler.filter((i) => i.durum === 'taslak');
     const aktifIsler = isler.filter((i) => i.durum === 'bekliyor' || i.durum === 'calisiyor');
-    const sonPlan = planlar[0];
+    const sonPlan = planlar && planlar[0];
 
-    const planKutusu = sonPlan
-      ? el('div', { class: 'alt-alta', style: { gap: '6px' } },
-          el('div', { class: 'satir arasi-acik' },
-            el('strong', {}, `#${sonPlan.id} · ${sonPlan.sure === 'hafta' ? '1 Hafta' : '1 Gün'}`),
-            durumRozeti(sonPlan.durum),
-          ),
-          el('div', { class: 'soluk' }, `Başlangıç: ${kisaGun(sonPlan.baslangic)} · Oluşturma: ${tarihSaat(sonPlan.olusturma)}`),
-          el('div', {}, el('a', { href: `yol-haritasi.html?id=${sonPlan.id}`, class: 'btn btn-kucuk' }, t('yolHaritasi.calendarTitle'))),
-        )
-      : bosDurum(t('panel.emptyRoadmap'), t('panel.emptyRoadmapAction'), () => (location.href = 'yol-haritasi.html'));
+    const planKutusu = planlar === null
+      ? bilgiKutusu(t('panel.plannedRoadmap'))
+      : sonPlan
+        ? el('div', { class: 'alt-alta', style: { gap: '6px' } },
+            el('div', { class: 'satir arasi-acik' },
+              el('strong', {}, `#${sonPlan.id} · ${sonPlan.sure === 'hafta' ? '1 Hafta' : '1 Gün'}`),
+              durumRozeti(sonPlan.durum),
+            ),
+            el('div', { class: 'soluk' }, `Başlangıç: ${kisaGun(sonPlan.baslangic)} · Oluşturma: ${tarihSaat(sonPlan.olusturma)}`),
+            el('div', {}, el('a', { href: `yol-haritasi.html?id=${sonPlan.id}`, class: 'btn btn-kucuk' }, t('yolHaritasi.calendarTitle'))),
+          )
+        : bosDurum(t('panel.emptyRoadmap'), t('panel.emptyRoadmapAction'), () => (location.href = 'yol-haritasi.html'));
 
     temizleVeEkle(govde,
       el('div', { class: 'istatistikler' },

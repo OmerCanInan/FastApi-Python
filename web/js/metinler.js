@@ -22,7 +22,8 @@ window.METINLER = {
     "cannotCancelJob": "Bu arka plan işi başlatıldıktan sonra iptal edilemez.",
     "unexpectedError": "Beklenmeyen bir sunucu hatası oluştu.",
     "networkError": "Sunucuya bağlanılamadı. Backend çalışıyor mu kontrol edin.",
-    "validationError": "Lütfen işaretlenen alanları kontrol edin."
+    "validationError": "Lütfen işaretlenen alanları kontrol edin.",
+    "plannedEndpoint": "Bu özellik için gereken backend endpoint'i henüz geliştirme aşamasında (Planlı)."
   },
   "nav": {
     "panel": "Panel",
@@ -73,6 +74,7 @@ window.METINLER = {
     "emptyPending": "Onay bekleyen içerik bulunmuyor.",
     "emptyRoadmap": "Henüz oluşturulmuş bir yol haritası yok.",
     "emptyRoadmapAction": "Yol haritası başlat",
+    "plannedRoadmap": "Yol haritası endpoint'leri henüz backend'de geliştirme aşamasında (Planlı).",
     "emptyJobs": "Son zamanlarda çalışan arka plan işi yok."
   },
   "yolHaritasi": {
@@ -93,7 +95,8 @@ window.METINLER = {
     "selectPlanHint": "İçeriğini görmek için soldan bir plan seçin.",
     "goToContent": "İçeriğe Git",
     "emptyTitle": "Henüz yol haritası yok",
-    "emptyAction": "İlk planını oluştur"
+    "emptyAction": "İlk planını oluştur",
+    "plannedNotice": "Yol haritası endpoint'leri (/yol-haritasi, /yol-haritalari) henüz backend'de geliştirme aşamasında (Planlı)."
   },
   "icerikler": {
     "title": "İçerikler",
@@ -136,7 +139,8 @@ window.METINLER = {
     "jobRunningTitle": "İçerik Üretiliyor",
     "resultReady": "İçerik hazır!",
     "openContent": "Üretilen İçeriğe Git",
-    "emptyHint": "Konu ve platform seçerek anında kendi üslubunuzda içerik üretebilirsiniz."
+    "emptyHint": "Konu ve platform seçerek anında kendi üslubunuzda içerik üretebilirsiniz.",
+    "plannedNotice": "Tek içerik üretimi endpoint'i (POST /uretim) henüz backend'de geliştirme aşamasında (Planlı)."
   },
   "dosyalar": {
     "title": "Dosyalar",
@@ -186,7 +190,8 @@ window.METINLER = {
     "regenNewSeed": "Yeni Tohumla Üret",
     "jobRunningTitle": "Görsel Yeniden Üretiliyor",
     "emptyTitle": "Henüz üretilmiş görsel yok",
-    "emptyAction": "Tek içerik üret"
+    "emptyAction": "Tek içerik üret",
+    "plannedGenerateNotice": "Görsel üretim endpoint'i (POST /gorseller) henüz backend'de geliştirme aşamasında (Planlı)."
   },
   "stil": {
     "title": "Stil Profili",

@@ -157,7 +157,7 @@ function detaySayfasi(id) {
       const cevap = await api.gorselUret(id, null);
       takip.baslat(cevap.is_id);
     } catch (hata) {
-      mesajAlani.replaceChildren(hataKutusu(hata));
+      mesajAlani.replaceChildren(hataKutusu(hata, null, t('gorseller.plannedGenerateNotice')));
     }
   }
 

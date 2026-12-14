@@ -64,7 +64,7 @@ form.addEventListener('submit', async (e) => {
     takip.baslat(cevap.is_id);
   } catch (hata) {
     baslatBtn.disabled = false;
-    if (!formHatalariniGoster(form, hata.alanHatalari)) formMesaji.append(hataKutusu(hata));
+    if (!formHatalariniGoster(form, hata.alanHatalari)) formMesaji.append(hataKutusu(hata, null, t('yolHaritasi.plannedNotice')));
   }
 });
 
@@ -98,7 +98,10 @@ async function planlariYukle() {
       )));
     takvimYukle(seciliId);
   } catch (hata) {
-    temizleVeEkle(gecmisAlani, hataKutusu(hata, planlariYukle));
+    temizleVeEkle(gecmisAlani, hataKutusu(hata, planlariYukle, t('yolHaritasi.plannedNotice')));
+    if (planliEksik(hata)) {
+      temizleVeEkle(takvimAlani, el('div', { class: 'soluk' }, t('yolHaritasi.selectPlanHint')));
+    }
   }
 }
 
