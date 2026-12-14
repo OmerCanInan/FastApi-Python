@@ -32,7 +32,7 @@ function yasakliCiz() {
   temizleVeEkle(yasakliListe, yasakliIfadeler.map((ifade) =>
     el('span', { class: 'etiket' }, ifade,
       el('button', {
-        type: 'button', class: 'btn btn-kucuk', title: t('app.delete'),
+        type: 'button', class: 'etiket-sil', title: t('app.delete'),
         onclick: () => {
           yasakliIfadeler = yasakliIfadeler.filter((x) => x !== ifade);
           yasakliCiz();
@@ -131,7 +131,7 @@ async function ornekleriYukle() {
       temizleVeEkle(ornekListesi, bosDurum(t('stil.emptyExamples'), t('stil.addExampleButton'), () => ornekMetni.focus()));
       return;
     }
-    temizleVeEkle(ornekListesi, ornekler.map((o) => el('div', { class: 'kutu alt-alta', style: { padding: '12px', gap: '6px' } },
+    temizleVeEkle(ornekListesi, ornekler.map((o) => el('div', { class: 'ornek-oge alt-alta', style: { gap: '8px' } },
       el('div', { class: 'satir arasi-acik' },
         el('div', { class: 'satir' }, platformRozeti(o.platform), el('span', { class: 'soluk' }, tarihSaat(o.olusturma))),
         el('button', { type: 'button', class: 'btn btn-kucuk btn-sil', onclick: () => ornekSil(o.id) }, t('app.delete')),
@@ -158,6 +158,7 @@ temizleVeEkle(govde,
       el('h2', {}, t('stil.examplesTitle')),
       el('div', { class: 'soluk' }, t('stil.examplesHint')),
       ornekFormu,
+      el('div', { class: 'ayirici' }),
       ornekListesi,
     ),
   ),

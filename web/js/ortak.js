@@ -122,7 +122,7 @@ function onizlemeKarti(icerik, gorsel) {
     el('strong', {}, icerik.baslik),
     el('div', { style: { whiteSpace: 'pre-wrap' } }, metin || el('span', { class: 'soluk' }, t('icerikler.noTextYet'))),
     gorsel ? el('img', { class: 'onizleme-resim', src: gorsel.link, alt: gorsel.prompt }) : null,
-    el('div', { class: 'satir arasi-acik', style: { color: asildi ? '#dc2626' : '#64748b' } },
+    el('div', { class: 'satir arasi-acik', style: { color: asildi ? 'var(--danger)' : 'var(--text-muted)', fontSize: '12.5px' } },
       el('span', {}, `${t('icerikler.charCount')}: ${metin.length} / ${sinir}`),
       asildi ? el('strong', {}, t('icerikler.charLimitExceeded')) : null,
     ),
@@ -132,16 +132,16 @@ function onizlemeKarti(icerik, gorsel) {
 function isKarti(is, baslik) {
   const aktif = is.durum === 'bekliyor' || is.durum === 'calisiyor';
   const yuzde = Math.min(100, Math.max(0, is.ilerleme));
-  return el('div', { class: 'kutu alt-alta', style: { gap: '8px' } },
+  return el('div', { class: 'is-karti alt-alta', style: { gap: '8px' } },
     el('div', { class: 'satir arasi-acik' },
       el('div', { class: 'satir' },
         aktif ? el('span', { class: 'donen' }) : null,
         el('strong', {}, baslik || t(`jobTypes.${is.tur}`)),
-        el('span', { class: 'etiket' }, '#' + is.is_id),
+        el('span', { class: 'soluk' }, '#' + is.is_id),
       ),
       durumRozeti(is.durum),
     ),
-    el('div', { class: 'satir arasi-acik' }, el('span', { class: 'soluk' }, is.asama), el('strong', {}, `%${is.ilerleme}`)),
+    el('div', { class: 'satir arasi-acik' }, el('span', { class: 'soluk' }, is.asama), el('span', { class: 'soluk', style: { fontWeight: '600' } }, `%${is.ilerleme}`)),
     el('div', { class: 'ilerleme-cubuk' }, el('div', { class: 'ilerleme-dolgu', style: { width: yuzde + '%' } })),
     aktif ? el('div', { class: 'soluk' }, t('app.cannotCancelJob')) : null,
     is.durum === 'hata' && is.hata ? el('div', { class: 'uyari uyari-hata' }, is.hata) : null,
@@ -232,27 +232,35 @@ const MENU = [
 function sayfaKur(aktifSayfa, baslikAnahtari, aciklamaAnahtari, ...sagButonlar) {
   document.title = `${t(baslikAnahtari)} · ${t('app.name')}`;
   const durumYazisi = el('span', {}, '...');
+  const durumNokta = el('span', { class: 'durum-nokta' });
 
-  const menu = el('div', { class: 'menu' },
+  const menu = el('nav', { class: 'menu' },
     MENU.map(([dosya, anahtar]) => el('a', { href: dosya, class: dosya === aktifSayfa ? 'active' : null }, t(anahtar))),
   );
 
-  const ust = el('div', { class: 'ust-bar' },
+  const ust = el('header', { class: 'ust-bar' },
     el('div', { class: 'ust-baslik' },
-      el('div', { class: 'satir' }, el('strong', {}, t('app.name')), el('span', { class: 'soluk' }, '· ' + t('app.subtitle'))),
-      el('div', { class: 'satir soluk' },
-        el('span', { class: 'etiket' }, window.AYARLAR.MOCK ? t('app.mockBadge') : t('app.liveBadge')),
+      el('div', { class: 'satir' },
+        el('a', { href: 'index.html', class: 'marka' }, t('app.name')),
+        el('span', { class: 'soluk' }, t('app.subtitle')),
+      ),
+      el('div', { class: 'durum-hap', title: API_URL },
+        durumNokta,
+        el('span', {}, window.AYARLAR.MOCK ? t('app.mockBadge') : t('app.liveBadge')),
+        el('span', {}, '·'),
         durumYazisi,
-        el('span', {}, `(${API_URL})`),
       ),
     ),
     menu,
   );
 
   const icerik = el('div', { class: 'alt-alta' });
-  const sinirlar = el('div', { class: 'kutu satir arasi-acik', style: { marginTop: '18px', padding: '10px 14px' } },
-    el('span', { class: 'soluk' }, 'Platform karakter sınırları:'),
-    el('div', { class: 'satir' }, Object.entries(PLATFORM_SINIRLARI).map(([p, s]) => el('span', { class: 'etiket' }, `${p.toUpperCase()}: ${s}`))),
+  const sinirMetni = Object.entries(PLATFORM_SINIRLARI)
+    .map(([p, s]) => `${t(`platforms.${p}`)} ${s}`)
+    .join(' · ');
+  const sinirlar = el('footer', { class: 'alt-bilgi' },
+    el('span', {}, `Platform karakter sınırları: ${sinirMetni}`),
+    el('span', {}, API_URL),
   );
 
   const baslikAlani = el('div', { class: 'baslik-alani' },
@@ -261,12 +269,19 @@ function sayfaKur(aktifSayfa, baslikAnahtari, aciklamaAnahtari, ...sagButonlar) 
   );
 
   document.getElementById('uygulama').replaceChildren(
-    el('div', { class: 'sayfa' }, ust, el('div', { class: 'alt-alta' }, baslikAlani, icerik), sinirlar),
+    el('div', { class: 'sayfa' }, ust, el('main', { class: 'alt-alta' }, baslikAlani, icerik), sinirlar),
   );
 
   api.saglik()
-    .then((c) => (durumYazisi.textContent = c.durum === 'çalışıyor' ? t('app.backendStatusOnline') : t('app.backendStatusOffline')))
-    .catch(() => (durumYazisi.textContent = t('app.backendStatusOffline')));
+    .then((c) => {
+      const acik = c.durum === 'çalışıyor';
+      durumYazisi.textContent = acik ? t('app.backendStatusOnline') : t('app.backendStatusOffline');
+      durumNokta.className = 'durum-nokta ' + (acik ? 'acik' : 'kapali');
+    })
+    .catch(() => {
+      durumYazisi.textContent = t('app.backendStatusOffline');
+      durumNokta.className = 'durum-nokta kapali';
+    });
 
   return icerik;
 }

@@ -49,7 +49,7 @@ function listeSayfasi() {
             el('td', {}, platformRozeti(i.platform)),
             el('td', {}, durumRozeti(i.durum)),
             el('td', { class: 'soluk' }, tarihSaat(i.olusturma)),
-            el('td', {}, el('a', { href: `icerikler.html?id=${i.id}`, class: 'btn btn-kucuk' }, t('app.edit'))),
+            el('td', {}, el('a', { href: `icerikler.html?id=${i.id}`, class: 'btn btn-hayalet btn-kucuk' }, t('app.edit'))),
           ))),
         )));
     } catch (hata) {
@@ -93,7 +93,7 @@ function listeSayfasi() {
   }
 
   temizleVeEkle(govde,
-    el('div', { class: 'kutu satir' },
+    el('div', { class: 'kutu arac-cubugu' },
       el('div', { class: 'alan' }, el('label', {}, t('icerikler.filterPlatform')), platformSec),
       el('div', { class: 'alan' }, el('label', {}, t('icerikler.filterStatus')), durumSec),
     ),
@@ -114,7 +114,7 @@ function detaySayfasi(id) {
   const isAlani = el('div');
   const onizlemeAlani = el('div');
   const metinKutusu = el('textarea', { class: 'girdi', name: 'metin', rows: 12, placeholder: t('icerikler.editTextPlaceholder') });
-  const butonlar = el('div', { class: 'satir' });
+  const butonlar = el('div', { class: 'satir arasi-acik' });
 
   // yazarken önizleme ve karakter sayacı anında güncellensin
   metinKutusu.addEventListener('input', () => {
@@ -170,12 +170,16 @@ function detaySayfasi(id) {
     metinKutusu.value = icerik.metin || '';
     temizleVeEkle(onizlemeAlani, onizlemeKarti(icerik, gorsel));
     temizleVeEkle(butonlar,
-      buton(t('icerikler.saveTextButton'), 'btn-ana', () => guncelle({ metin: metinKutusu.value })),
-      icerik.durum === 'taslak' ? buton(t('icerikler.approveButton'), 'btn-onay', () => guncelle({ metin: metinKutusu.value, durum: 'onaylandi' })) : null,
-      icerik.durum === 'onaylandi' ? buton(t('icerikler.publishButton'), 'btn-onay', () => guncelle({ durum: 'yayinlandi' })) : null,
-      icerik.durum !== 'taslak' ? buton(t('icerikler.backToDraftButton'), '', () => guncelle({ durum: 'taslak' })) : null,
-      buton(t('icerikler.regenerateImage'), '', gorselYenile),
-      buton(t('app.delete'), 'btn-sil', sil),
+      el('div', { class: 'satir' },
+        buton(t('icerikler.saveTextButton'), 'btn-ana', () => guncelle({ metin: metinKutusu.value })),
+        icerik.durum === 'taslak' ? buton(t('icerikler.approveButton'), 'btn-onay', () => guncelle({ metin: metinKutusu.value, durum: 'onaylandi' })) : null,
+        icerik.durum === 'onaylandi' ? buton(t('icerikler.publishButton'), 'btn-onay', () => guncelle({ durum: 'yayinlandi' })) : null,
+      ),
+      el('div', { class: 'satir' },
+        icerik.durum !== 'taslak' ? buton(t('icerikler.backToDraftButton'), 'btn-hayalet', () => guncelle({ durum: 'taslak' })) : null,
+        buton(t('icerikler.regenerateImage'), '', gorselYenile),
+        buton(t('app.delete'), 'btn-sil', sil),
+      ),
     );
     baslikSatiri.replaceChildren(el('strong', {}, icerik.baslik), platformRozeti(icerik.platform), durumRozeti(icerik.durum));
   }

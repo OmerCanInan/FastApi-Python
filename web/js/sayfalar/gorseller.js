@@ -27,7 +27,7 @@ async function yenidenUret(icerikId, tohum) {
   }
 }
 
-const bilgi = (anahtar, deger) => el('div', {}, el('span', { class: 'soluk' }, t(anahtar) + ': '), el('strong', {}, deger));
+const bilgi = (anahtar, deger) => el('span', { class: 'soluk' }, `${t(anahtar)}: ${deger}`);
 
 async function yukle() {
   try {
@@ -36,17 +36,19 @@ async function yukle() {
       temizleVeEkle(galeri, bosDurum(t('gorseller.emptyTitle'), t('gorseller.emptyAction'), () => (location.href = 'uretim.html')));
       return;
     }
-    temizleVeEkle(galeri, gorseller.map((g) => el('div', { class: 'kutu alt-alta' },
+    temizleVeEkle(galeri, gorseller.map((g) => el('div', { class: 'kutu alt-alta', style: { gap: '12px' } },
       el('img', { class: 'onizleme-resim', src: g.link, alt: g.prompt, loading: 'lazy' }),
-      el('div', { class: 'soluk' }, tarihSaat(g.olusturma)),
-      el('div', {}, el('span', { class: 'soluk' }, t('gorseller.promptLabel') + ': '), g.prompt),
-      el('div', { class: 'satir' },
+      el('div', { style: { fontSize: '13.5px' } }, g.prompt),
+      el('div', { class: 'satir arasi-acik' },
+        el('span', { class: 'soluk' }, tarihSaat(g.olusturma)),
+        el('a', { href: `icerikler.html?id=${g.icerik_id}`, class: 'btn btn-hayalet btn-kucuk' }, `${t('gorseller.contentIdLabel')} #${g.icerik_id}`),
+      ),
+      el('div', { class: 'satir', style: { gap: '8px 14px' } },
         bilgi('gorseller.seedLabel', g.tohum),
         bilgi('gorseller.modelLabel', g.model),
         bilgi('gorseller.sizeLabel', boyut(g.boyut)),
       ),
       el('div', { class: 'satir' },
-        el('a', { href: `icerikler.html?id=${g.icerik_id}`, class: 'btn btn-kucuk' }, `${t('gorseller.contentIdLabel')} #${g.icerik_id}`),
         el('button', { type: 'button', class: 'btn btn-kucuk', onclick: () => yenidenUret(g.icerik_id, g.tohum) }, t('gorseller.regenSameSeed')),
         el('button', { type: 'button', class: 'btn btn-kucuk', onclick: () => yenidenUret(g.icerik_id, null) }, t('gorseller.regenNewSeed')),
       ),

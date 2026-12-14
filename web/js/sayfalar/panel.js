@@ -13,7 +13,7 @@ function bolum(baslik, link, ...icerik) {
   return el('div', { class: 'kutu alt-alta' },
     el('div', { class: 'satir arasi-acik' },
       el('h2', { style: { margin: 0 } }, baslik),
-      link ? el('a', { href: link, class: 'btn btn-kucuk' }, t('panel.viewAll')) : null,
+      link ? el('a', { href: link, class: 'btn btn-hayalet btn-kucuk' }, t('panel.viewAll')) : null,
     ),
     icerik,
   );
@@ -25,7 +25,7 @@ function icerikSatiri(icerik) {
       el('strong', {}, icerik.baslik),
       el('div', { class: 'satir' }, platformRozeti(icerik.platform), durumRozeti(icerik.durum), el('span', { class: 'soluk' }, tarihSaat(icerik.olusturma))),
     ),
-    el('a', { href: `icerikler.html?id=${icerik.id}`, class: 'btn btn-kucuk' }, t('app.edit')),
+    el('a', { href: `icerikler.html?id=${icerik.id}`, class: 'btn btn-hayalet btn-kucuk' }, t('app.edit')),
   );
 }
 

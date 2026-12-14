@@ -100,7 +100,7 @@ async function listeyiYukle() {
           el('td', {}, boyut(d.boyut)),
           el('td', { class: 'soluk' }, tarihSaat(d.yuklenme)),
           el('td', {}, el('div', { class: 'satir' },
-            el('button', { type: 'button', class: 'btn btn-kucuk', onclick: () => linkModali(d) }, t('dosyalar.getLinkButton')),
+            el('button', { type: 'button', class: 'btn btn-hayalet btn-kucuk', onclick: () => linkModali(d) }, t('dosyalar.getLinkButton')),
             el('button', { type: 'button', class: 'btn btn-kucuk btn-sil', onclick: () => sil(d) }, t('app.delete')),
           )),
         ))),

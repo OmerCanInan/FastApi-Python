@@ -28,16 +28,16 @@ async function sor(soru) {
 
   const bekliyor = el('div', { class: 'satir soluk' }, el('span', { class: 'donen' }), t('app.loading'));
   sohbet.append(
-    el('div', { class: 'kutu', style: { alignSelf: 'flex-end', background: '#eff6ff' } }, soru),
+    el('div', { class: 'mesaj-kullanici' }, soru),
     bekliyor,
   );
 
   try {
     const c = await api.sor(soru);
-    bekliyor.replaceWith(el('div', { class: 'kutu alt-alta' },
+    bekliyor.replaceWith(el('div', { class: 'mesaj-asistan alt-alta' },
       el('div', { style: { whiteSpace: 'pre-wrap' } }, c.cevap),
       c.kaynaklar && c.kaynaklar.length
-        ? el('div', { class: 'alt-alta', style: { gap: '4px' } },
+        ? el('div', { class: 'alt-alta', style: { gap: '6px' } },
             el('span', { class: 'soluk' }, t('sor.sourcesTitle')),
             el('div', { class: 'satir' }, c.kaynaklar.map((k) => el('span', { class: 'etiket' }, k))))
         : null,
