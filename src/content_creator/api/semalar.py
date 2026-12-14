@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 
 class IcerikGirdi(BaseModel):
@@ -69,3 +69,31 @@ class Gorsel(BaseModel):
     boyut: int
     olusturma: datetime
     link: str
+
+
+# --- Stil profili ---
+Ton = Literal["samimi", "resmi", "teknik"]
+EmojiSeviyesi = Literal["yok", "az", "cok"]
+Platform = Literal["linkedin", "instagram", "x"]
+# Baştaki/sondaki boşluklar silinir; boş veya çok uzun ifade kabul edilmez
+YasakliIfade = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+
+
+class StilProfili(BaseModel):
+    """Hem PUT gövdesi hem GET/PUT cevabı (guncelleme alanı cevapta yok)."""
+    ton: Ton
+    emoji: EmojiSeviyesi
+    hashtag_sayisi: int = Field(ge=0, le=30)
+    yasakli_ifadeler: list[YasakliIfade] = Field(default=[], max_length=50)
+
+
+class OrnekGirdi(BaseModel):
+    platform: Platform
+    metin: Annotated[str, StringConstraints(strip_whitespace=True, min_length=50, max_length=3000)]
+
+
+class Ornek(BaseModel):
+    id: int
+    platform: str
+    metin: str
+    olusturma: datetime
