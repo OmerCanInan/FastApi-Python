@@ -5,6 +5,7 @@ LLM çağırmaz; sadece prompt metni üretir. Yazar + eleştirmen döngüsü (D2
 from sqlalchemy import text
 
 from content_creator.altyapi.db import engine
+from content_creator.uretim.platform import hashtag_sayisi_uygula
 
 ORNEK_SAYISI = 3        # prompt'a girecek en fazla örnek
 ORNEK_BUTCESI = 4000    # örneklerin toplam karakter sınırı (prompt şişmesin)
@@ -59,8 +60,8 @@ def _ornek_etiketi(ornek: dict) -> str:
 
 def stil_blogunu_yaz(profil: dict, ornekler: list[dict], platform: str) -> str:
     """Veritabanına dokunmayan saf fonksiyon: verilen profil ve örneklerden talimat metnini kurar."""
-    n = profil["hashtag_sayisi"]
-    hashtag = f"Metnin sonuna tam {n} hashtag ekle." if n > 0 else "Hashtag kullanma."
+    n = hashtag_sayisi_uygula(platform, profil["hashtag_sayisi"])  # X'te en fazla 2
+    hashtag = f"Tam {n} hashtag kullan (yerini platform kuralları belirler)." if n > 0 else "Hashtag kullanma."
     satirlar = [
         f"{PLATFORM_ADLARI.get(platform, platform)} için kullanıcının kendi üslubuyla bir gönderi yazıyorsun.",
         "",
