@@ -1,5 +1,5 @@
 // Bütün sayfaların kullandığı yardımcılar: metinler, tarih biçimi, rozetler,
-// yükleniyor/boş/hata kutuları, iş takibi ve sayfanın üst menüsü.
+// yükleniyor/boş/hata kutuları, iş takibi, sol menü ve sohbet düzeni.
 
 // ---------- Metinler ----------
 function t(anahtar) {
@@ -27,7 +27,39 @@ function el(etiket, ozellikler = {}, ...cocuklar) {
     if (c === null || c === undefined || c === false) continue;
     e.append(c instanceof Node ? c : document.createTextNode(String(c)));
   }
+  if (e.classList.contains('alan')) etiketiBagla(e);
   return e;
+}
+
+// .alan içindeki label'ı altındaki girdiye bağlar (yazıya tıklayınca girdi seçilsin, ekran okuyucu adını okusun)
+let sonGirdiNo = 0;
+function etiketiBagla(alan) {
+  const etiket = alan.querySelector(':scope > label');
+  const girdi = alan.querySelector('input, select, textarea');
+  if (!etiket || !girdi || etiket.contains(girdi) || girdi.type === 'checkbox') return;
+  if (!girdi.id) girdi.id = 'girdi-' + ++sonGirdiNo;
+  etiket.htmlFor = girdi.id;
+}
+
+// ---------- İkonlar ----------
+// Hepsi aynı çizgi kalınlığında, dışarıdan dosya yüklenmiyor
+const IKONLAR = {
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  kapat: '<path d="M6 6l12 12M18 6L6 18"/>',
+  gonder: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  yeni: '<path d="M12 5v14M5 12h14"/>',
+  icerikler: '<path d="M6 4h12v16H6zM9 9h6M9 13h6"/>',
+  takvim: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
+  gorsel: '<path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="9" r="1.2"/>',
+  dosya: '<path d="M4 6h6l2 2h8v11H4z"/>',
+  soru: '<path d="M4 5h16v11H11l-4 4v-4H4z"/>',
+  stil: '<path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/>',
+  panel: '<path d="M5 20v-7M12 20V4M19 20v-10"/>',
+};
+function ikon(ad) {
+  const kap = document.createElement('template');
+  kap.innerHTML = `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKONLAR[ad]}</svg>`;
+  return kap.content.firstChild;
 }
 
 function temizleVeEkle(kap, ...cocuklar) {
@@ -221,87 +253,156 @@ function isTakibi({ anahtar, tur, guncellendi, bitti }) {
 }
 
 // ---------- Sayfa düzeni ----------
+// Ana ekran sohbet kutusu. Geri kalan her şey sol üstteki menüde.
 const MENU = [
-  ['index.html', 'nav.panel'],
-  ['yol-haritasi.html', 'nav.yolHaritasi'],
-  ['icerikler.html', 'nav.icerikler'],
-  ['uretim.html', 'nav.uretim'],
-  ['dosyalar.html', 'nav.dosyalar'],
-  ['sor.html', 'nav.sor'],
-  ['gorseller.html', 'nav.gorseller'],
-  ['stil.html', 'nav.stil'],
+  ['index.html', 'nav.yeni', 'yeni'],
+  null,
+  ['icerikler.html', 'nav.icerikler', 'icerikler'],
+  ['yol-haritasi.html', 'nav.yolHaritasi', 'takvim'],
+  ['gorseller.html', 'nav.gorseller', 'gorsel'],
+  null,
+  ['dosyalar.html', 'nav.dosyalar', 'dosya'],
+  ['sor.html', 'nav.sor', 'soru'],
+  ['stil.html', 'nav.stil', 'stil'],
+  null,
+  ['panel.html', 'nav.panel', 'panel'],
 ];
 
-// Her sayfa bunu çağırıyor; içeriğin konacağı kutuyu döner.
-function sayfaKur(aktifSayfa, baslikAnahtari, aciklamaAnahtari, ...sagButonlar) {
-  document.title = `${t(baslikAnahtari)} · ${t('app.name')}`;
-  const durumYazisi = el('span', {}, '...');
+function menuKur(aktifSayfa) {
   const durumNokta = el('span', { class: 'durum-nokta' });
+  const durumYazisi = el('span', {}, t('app.backendChecking'));
 
-  const menu = el('nav', { class: 'menu' },
-    MENU.map(([dosya, anahtar]) => el('a', { href: dosya, class: dosya === aktifSayfa ? 'active' : null }, t(anahtar))),
-  );
-
-  const ust = el('header', { class: 'ust-bar' },
-    el('div', { class: 'ust-baslik' },
-      el('div', { class: 'satir' },
-        el('a', { href: 'index.html', class: 'marka' }, t('app.name')),
-        el('span', { class: 'soluk' }, t('app.subtitle')),
-      ),
-      el('div', { class: 'durum-hap', title: API_URL },
-        durumNokta,
-        el('span', {}, window.AYARLAR.MOCK ? t('app.mockBadge') : t('app.liveBadge')),
-        el('span', {}, '·'),
-        durumYazisi,
-      ),
+  const menu = el('dialog', { class: 'menu', id: 'menu', 'aria-label': t('nav.menu') },
+    el('div', { class: 'menu-ust' },
+      el('button', { type: 'button', class: 'ikon-btn', 'aria-label': t('nav.menuClose'), onclick: () => menu.close() }, ikon('kapat')),
+      el('span', { class: 'marka' }, t('app.name')),
     ),
-    menu,
+    el('nav', {}, MENU.map((oge) => {
+      if (!oge) return el('div', { class: 'menu-bosluk' });
+      const [dosya, anahtar, ikonAdi] = oge;
+      return el('a', { href: dosya, 'aria-current': dosya === aktifSayfa ? 'page' : null }, ikon(ikonAdi), t(anahtar));
+    })),
+    el('div', { class: 'menu-alt', title: API_URL },
+      durumNokta,
+      el('span', {}, durumYazisi, window.AYARLAR.MOCK ? ` · ${t('app.mockBadge')}` : null),
+    ),
   );
-
-  const icerik = el('div', { class: 'alt-alta' });
-  const sinirMetni = Object.entries(PLATFORM_SINIRLARI)
-    .map(([p, s]) => `${t(`platforms.${p}`)} ${s}`)
-    .join(' · ');
-  const sinirlar = el('footer', { class: 'alt-bilgi' },
-    el('span', {}, `Platform karakter sınırları: ${sinirMetni}`),
-    el('span', {}, API_URL),
-  );
-
-  const baslikAlani = el('div', { class: 'baslik-alani' },
-    el('div', {}, el('h1', {}, t(baslikAnahtari)), el('p', {}, t(aciklamaAnahtari))),
-    sagButonlar.length ? el('div', { class: 'satir' }, sagButonlar) : null,
-  );
-
-  document.getElementById('uygulama').replaceChildren(
-    el('div', { class: 'sayfa' }, ust, el('main', { class: 'alt-alta' }, baslikAlani, icerik), sinirlar),
-  );
+  // menünün dışına tıklayınca kapansın (Esc'i dialog kendisi hallediyor)
+  menu.addEventListener('click', (e) => e.target === menu && menu.close());
 
   api.saglik()
-    .then((c) => {
-      const acik = c.durum === 'çalışıyor';
-      durumYazisi.textContent = acik ? t('app.backendStatusOnline') : t('app.backendStatusOffline');
-      durumNokta.className = 'durum-nokta ' + (acik ? 'acik' : 'kapali');
-    })
-    .catch(() => {
-      durumYazisi.textContent = t('app.backendStatusOffline');
-      durumNokta.className = 'durum-nokta kapali';
+    .then((c) => c.durum === 'çalışıyor')
+    .catch(() => false)
+    .then((acik) => {
+      durumYazisi.textContent = t(acik ? 'app.backendStatusOnline' : 'app.backendStatusOffline');
+      durumNokta.classList.add(acik ? 'acik' : 'kapali');
     });
 
+  return menu;
+}
+
+function cerceveKur(aktifSayfa, baslik, ana) {
+  document.title = `${baslik} · ${t('app.name')}`;
+  const menu = menuKur(aktifSayfa);
+  const ust = el('header', { class: 'ust-bar' },
+    el('button', { type: 'button', class: 'menu-btn', 'aria-haspopup': 'dialog', 'aria-controls': 'menu', onclick: () => menu.showModal() },
+      ikon('menu'), t('nav.menu')),
+    aktifSayfa === 'index.html' ? null : el('a', { href: 'index.html', class: 'menu-btn' }, ikon('yeni'), t('nav.yeni')),
+  );
+  document.getElementById('uygulama').replaceChildren(ust, ana, menu);
+}
+
+// Menüdeki sayfalar bunu çağırıyor; içeriğin konacağı kutuyu döner.
+function sayfaKur(aktifSayfa, baslikAnahtari, aciklamaAnahtari, ...sagButonlar) {
+  const icerik = el('div', { class: 'alt-alta' });
+  cerceveKur(aktifSayfa, t(baslikAnahtari), el('main', { class: 'sayfa' },
+    el('div', { class: 'baslik-alani' },
+      el('div', {}, el('h1', {}, t(baslikAnahtari)), el('p', {}, t(aciklamaAnahtari))),
+      sagButonlar.length ? el('div', { class: 'satir' }, sagButonlar) : null,
+    ),
+    icerik,
+  ));
   return icerik;
+}
+
+// Sohbet ekranları (içerik üret, dosyalara sor). Boşken kutu ekranın ortasında,
+// ilk mesajdan sonra altta duruyor ve konuşma üstünde akıyor.
+function sohbetKur(aktifSayfa, { baslik, girdiAdi, girdiEtiketi, ornek, gonderYazisi, araclar = [], altinda = null, gonder }) {
+  const girdi = el('textarea', { class: 'yaz-girdi', name: girdiAdi, rows: 2, placeholder: ornek, 'aria-label': girdiEtiketi });
+  const gonderBtn = el('button', { type: 'submit', class: 'yaz-gonder', 'aria-label': gonderYazisi, title: gonderYazisi }, ikon('gonder'));
+  const form = el('form', { class: 'yaz' },
+    el('div', { class: 'alan' }, girdi),
+    el('div', { class: 'yaz-alt' }, el('div', { class: 'yaz-araclar' }, araclar), gonderBtn),
+  );
+  const akis = el('div', { class: 'akis', 'aria-live': 'polite' });
+  const karsilama = el('h1', { class: 'karsilama' }, baslik);
+  const ana = el('main', { class: 'sohbet bos' }, karsilama, akis, el('div', { class: 'yaz-yuva' }, form, altinda));
+
+  const boyutla = () => {
+    girdi.style.height = 'auto';
+    girdi.style.height = girdi.scrollHeight + 'px';
+  };
+  girdi.addEventListener('input', boyutla);
+  // Enter gönderir, Shift+Enter alt satıra geçer
+  girdi.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    if (!gonderBtn.disabled) form.requestSubmit();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const yazi = girdi.value.trim();
+    formHatalariniTemizle(form);
+    if (yazi) gonder(yazi);
+    else girdi.focus();
+  });
+
+  cerceveKur(aktifSayfa, baslik, ana);
+  girdi.focus({ preventScroll: true });
+
+  const sonaKaydir = () => requestAnimationFrame(() => window.scrollTo({ top: document.body.scrollHeight }));
+  return {
+    form,
+    girdi,
+    sonaKaydir,
+    mesgul: (evet) => { gonderBtn.disabled = evet; },
+    yaz: (yazi) => { girdi.value = yazi; boyutla(); },
+    // Kullanıcının mesajını ekler, cevabın konacağı boş kutuyu döner
+    turEkle: (soru, ekBilgi) => {
+      karsilama.className = 'gizli-baslik';
+      ana.classList.remove('bos');
+      const cevap = el('div', { class: 'cevap' });
+      const tur = el('section', { class: 'tur' },
+        el('div', { class: 'mesaj-kullanici' }, soru, ekBilgi ? el('div', { class: 'soluk' }, ekBilgi) : null), cevap);
+      akis.append(tur);
+      sonaKaydir();
+      return cevap;
+    },
+    // Uzun cevapta ekranı sona değil, sorunun başına getirir ki metin baştan okunsun
+    basaKaydir: (cevap) => requestAnimationFrame(() => cevap.parentElement.scrollIntoView({ block: 'start' })),
+    turSil: (cevap) => {
+      cevap.parentElement.remove();
+      if (akis.children.length) return;
+      karsilama.className = 'karsilama';
+      ana.classList.add('bos');
+    },
+  };
 }
 
 // Basit modal; kapat() fonksiyonu döner
 function modalAc(baslik, ...govde) {
-  const arka = el('div', { class: 'modal-arkaplan' });
-  const kapat = () => arka.remove();
-  arka.addEventListener('click', (e) => e.target === arka && kapat());
-  arka.append(el('div', { class: 'modal-kutu alt-alta' },
+  const modal = el('dialog', { class: 'modal', 'aria-label': baslik });
+  const kapat = () => modal.close();
+  modal.addEventListener('close', () => modal.remove());
+  modal.addEventListener('click', (e) => e.target === modal && kapat());
+  modal.append(el('div', { class: 'modal-kutu alt-alta' },
     el('div', { class: 'satir arasi-acik' },
-      el('h2', { style: { margin: 0 } }, baslik),
-      el('button', { type: 'button', class: 'btn btn-kucuk', onclick: kapat }, t('app.close')),
+      el('h2', {}, baslik),
+      el('button', { type: 'button', class: 'ikon-btn', 'aria-label': t('app.close'), onclick: kapat }, ikon('kapat')),
     ),
     govde,
   ));
-  document.body.append(arka);
+  document.body.append(modal);
+  modal.showModal();
   return kapat;
 }

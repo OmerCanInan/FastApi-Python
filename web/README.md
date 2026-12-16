@@ -20,14 +20,16 @@ Sahte veriler tarayıcıda saklanıyor. Baştan başlamak için konsola: `localS
 ## Klasör yapısı
 
 ```
-index.html, yol-haritasi.html, icerikler.html, uretim.html,
-dosyalar.html, sor.html, gorseller.html, stil.html   → 8 ekran
+index.html            → ana ekran: sohbet kutusundan içerik üretme (js/sayfalar/uretim.js)
+icerikler.html, yol-haritasi.html, gorseller.html, dosyalar.html,
+sor.html, stil.html, panel.html   → sol üstteki menüden açılan ekranlar
+uretim.html           → eski linkler için index.html'e yönlendirir
 css/stil.css          → bütün stiller
 js/ayarlar.js         → API adresi ve mock ayarı
 js/metinler.js        → arayüzdeki bütün Türkçe metinler
 js/api.js             → 24 uç noktanın istekleri ve hata çözme
 js/mock.js            → sahte backend
-js/ortak.js           → ortak yardımcılar (rozetler, durum kutuları, iş takibi, menü)
+js/ortak.js           → ortak yardımcılar (rozetler, durum kutuları, iş takibi, sol menü, sohbet düzeni)
 js/sayfalar/*.js      → her ekranın kendi kodu
 ```
 

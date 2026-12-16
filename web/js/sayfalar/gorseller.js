@@ -33,7 +33,7 @@ async function yukle() {
   try {
     const gorseller = await yukleniyorGoster(galeri, api.gorseller(), 3);
     if (!gorseller.length) {
-      temizleVeEkle(galeri, bosDurum(t('gorseller.emptyTitle'), t('gorseller.emptyAction'), () => (location.href = 'uretim.html')));
+      temizleVeEkle(galeri, bosDurum(t('gorseller.emptyTitle'), t('gorseller.emptyAction'), () => (location.href = 'index.html')));
       return;
     }
     temizleVeEkle(galeri, gorseller.map((g) => el('div', { class: 'kutu alt-alta', style: { gap: '12px' } },
