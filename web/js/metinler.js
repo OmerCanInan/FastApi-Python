@@ -84,7 +84,7 @@ window.METINLER = {
     "durationLabel": "Plan Süresi",
     "durationWeek": "1 Hafta (Önerilen)",
     "durationDay": "1 Gün",
-    "durationWeekHint": "Önümüzdeki 7 gün için platform başına günde en fazla 1 içerik planlanır.",
+    "durationWeekHint": "Önümüzdeki 7 gün içindeki Pazartesi, Çarşamba ve Cuma günlerine, platform başına günde 1 içerik planlanır.",
     "durationDayHint": "Seçilen her platform için bugüne 1 içerik üretilir.",
     "platformsLabel": "Hedef Platformlar",
     "imageToggle": "İçeriklerle birlikte görsel de üret",
