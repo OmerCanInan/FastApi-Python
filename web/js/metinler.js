@@ -5,6 +5,7 @@ window.METINLER = {
     "subtitle": "Kişisel İçerik Stüdyosu",
     "mockBadge": "Sahte Veri (Mock)",
     "liveBadge": "Canlı Backend",
+    "backendChecking": "Backend kontrol ediliyor",
     "backendStatusOnline": "Backend çalışıyor",
     "backendStatusOffline": "Backend ulaşılamıyor",
     "retry": "Tekrar Dene",
@@ -26,10 +27,12 @@ window.METINLER = {
     "plannedEndpoint": "Bu özellik için gereken backend endpoint'i henüz geliştirme aşamasında (Planlı)."
   },
   "nav": {
-    "panel": "Panel",
+    "menu": "Menü",
+    "menuClose": "Menüyü kapat",
+    "yeni": "Yeni İçerik",
+    "panel": "Genel Bakış",
     "yolHaritasi": "Yol Haritası",
     "icerikler": "İçerikler",
-    "uretim": "Tek İçerik Üret",
     "dosyalar": "Dosyalar",
     "sor": "Bilgi Tabanına Sor",
     "gorseller": "Görseller",
@@ -59,7 +62,7 @@ window.METINLER = {
   },
   "panel": {
     "title": "Genel Bakış",
-    "description": "Son içerikler, onay bekleyenler, güncel yol haritası ve çalışan arka plan işleri.",
+    "description": "Onay bekleyenler, güncel yol haritası ve arka plan işleri.",
     "statsPending": "Onay Bekleyen",
     "statsApproved": "Onaylanan",
     "statsPublished": "Yayınlanan",
@@ -129,17 +132,16 @@ window.METINLER = {
     "noTextYet": "Henüz metin eklenmemiş."
   },
   "uretim": {
-    "title": "Tek İçerik Üret",
-    "description": "Yol haritası dışında tek bir konu için hızlıca metin ve görsel üretin.",
-    "topicLabel": "Konu",
+    "title": "Bugün ne paylaşalım?",
+    "topicLabel": "Ne hakkında içerik üretilsin?",
     "topicPlaceholder": "Örn: Bu hafta eklenen görsel üretim modülü",
     "platformLabel": "Platform",
-    "imageToggle": "Görsel üret (FLUX.2 klein)",
+    "imageToggle": "Görsel de üret",
     "submitButton": "İçerik Üret",
-    "jobRunningTitle": "İçerik Üretiliyor",
-    "resultReady": "İçerik hazır!",
-    "openContent": "Üretilen İçeriğe Git",
-    "emptyHint": "Konu ve platform seçerek anında kendi üslubunuzda içerik üretebilirsiniz.",
+    "withImage": "görselli",
+    "openContent": "Düzenle",
+    "approved": "Onaylandı",
+    "pendingDrafts": "taslak onayını bekliyor",
     "plannedNotice": "Tek içerik üretimi endpoint'i (POST /uretim) henüz backend'de geliştirme aşamasında (Planlı)."
   },
   "dosyalar": {
@@ -173,7 +175,7 @@ window.METINLER = {
     "sendButton": "Sor",
     "sourcesTitle": "Kaynak Dosyalar",
     "busyFallback": "Model meşgul, biraz sonra dene.",
-    "emptyTitle": "Bilgi tabanınızla sohbete başlayın",
+    "emptyTitle": "Dosyalarına ne sormak istersin?",
     "emptySubtitle": "Yüklediğiniz dokümanlar, README ve kaynak kodlar üzerinden kaynaklı yanıtlar alın.",
     "sampleQuestion1": "Görsel üretimde hangi model kullanılıyor?",
     "sampleQuestion2": "Hibrit aramada RRF nasıl çalışıyor?"

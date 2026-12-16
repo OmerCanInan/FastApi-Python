@@ -1,18 +1,15 @@
-// Panel: özet sayılar, onay bekleyenler, son içerikler, son yol haritası, arka plan işleri
+// Genel bakış: özet sayılar, onay bekleyenler, son yol haritası, arka plan işleri
 
-const govde = sayfaKur('index.html', 'panel.title', 'panel.description',
-  el('a', { href: 'yol-haritasi.html', class: 'btn btn-ana' }, t('yolHaritasi.startButton')),
-  el('a', { href: 'uretim.html', class: 'btn' }, t('nav.uretim')),
-);
+const govde = sayfaKur('panel.html', 'panel.title', 'panel.description');
 
-function istatistik(baslik, sayi) {
-  return el('div', { class: 'kutu' }, el('div', { class: 'soluk' }, baslik), el('div', { class: 'istatistik-sayi' }, sayi));
+function istatistik(baslik, sayi, link) {
+  return el(link ? 'a' : 'div', { class: 'istatistik', href: link }, el('strong', {}, sayi), baslik);
 }
 
 function bolum(baslik, link, ...icerik) {
   return el('div', { class: 'kutu alt-alta' },
     el('div', { class: 'satir arasi-acik' },
-      el('h2', { style: { margin: 0 } }, baslik),
+      el('h2', {}, baslik),
       link ? el('a', { href: link, class: 'btn btn-hayalet btn-kucuk' }, t('panel.viewAll')) : null,
     ),
     icerik,
@@ -55,18 +52,15 @@ async function yukle() {
 
     temizleVeEkle(govde,
       el('div', { class: 'istatistikler' },
-        istatistik(t('panel.statsPending'), sayi('taslak')),
-        istatistik(t('panel.statsApproved'), sayi('onaylandi')),
-        istatistik(t('panel.statsPublished'), sayi('yayinlandi')),
+        istatistik(t('panel.statsPending'), sayi('taslak'), 'icerikler.html?durum=taslak'),
+        istatistik(t('panel.statsApproved'), sayi('onaylandi'), 'icerikler.html?durum=onaylandi'),
+        istatistik(t('panel.statsPublished'), sayi('yayinlandi'), 'icerikler.html?durum=yayinlandi'),
         istatistik(t('panel.statsActiveJobs'), aktifIsler.length),
       ),
-      el('div', { class: 'yan-yana' },
-        bolum(t('panel.pendingApprovals'), 'icerikler.html?durum=taslak',
-          bekleyenler.length ? bekleyenler.slice(0, 5).map(icerikSatiri) : bosDurum(t('panel.emptyPending'))),
-        bolum(t('panel.recentContents'), 'icerikler.html',
-          icerikler.length ? icerikler.slice(0, 5).map(icerikSatiri)
+      bolum(t('panel.pendingApprovals'), bekleyenler.length ? 'icerikler.html?durum=taslak' : null,
+        bekleyenler.length ? bekleyenler.slice(0, 5).map(icerikSatiri)
+          : icerikler.length ? bosDurum(t('panel.emptyPending'))
             : bosDurum(t('panel.emptyContents'), t('panel.emptyContentsAction'), () => (location.href = 'dosyalar.html'))),
-      ),
       el('div', { class: 'yan-yana' },
         bolum(t('panel.latestRoadmap'), 'yol-haritasi.html', planKutusu),
         bolum(t('panel.runningJobs'), null,

@@ -45,7 +45,7 @@ function listeSayfasi() {
         el('table', {},
           el('thead', {}, el('tr', {}, ['Başlık', 'Platform', 'Durum', 'Oluşturma', ''].map((b) => el('th', {}, b)))),
           el('tbody', {}, liste.map((i) => el('tr', {},
-            el('td', {}, el('strong', {}, i.baslik)),
+            el('td', {}, el('a', { href: `icerikler.html?id=${i.id}`, class: 'satir-linki' }, i.baslik)),
             el('td', {}, platformRozeti(i.platform)),
             el('td', {}, durumRozeti(i.durum)),
             el('td', { class: 'soluk' }, tarihSaat(i.olusturma)),
