@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from content_creator.altyapi.isler import yarim_kalanlari_kapat
 from content_creator.api import dosyalar, gorseller, icerikler, isler, sor, stil, uretim, yol_haritasi
 from content_creator.uretim.yol_haritasi import yarim_haritalari_kapat
+from content_creator.uretim.zamanlayici import zamanlayiciyi_baslat
 
 # Tarayıcıdaki web arayüzünün hangi adreslerden istek atabileceği (.env: virgülle ayrılmış liste)
 CORS_ADRESLERI = [
@@ -20,7 +21,9 @@ CORS_ADRESLERI = [
 async def yasam_dongusu(app: FastAPI):
     yarim_kalanlari_kapat()  # önceki çalışmada yarıda kalan işler "hata" olsun
     yarim_haritalari_kapat()
+    zamanlayici = zamanlayiciyi_baslat()  # haftalık otomatik üretim
     yield
+    zamanlayici.set()
 
 
 app = FastAPI(title="Content Creator API", lifespan=yasam_dongusu)
