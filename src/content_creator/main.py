@@ -8,6 +8,7 @@ from sqlalchemy.exc import DataError
 
 from content_creator.altyapi.isler import yarim_kalanlari_kapat
 from content_creator.api import dosyalar, gorseller, icerikler, isler, sor, stil, uretim, yol_haritasi
+from content_creator.api.arayuz import arayuzu_ekle
 from content_creator.uretim.yol_haritasi import yarim_haritalari_kapat
 from content_creator.uretim.zamanlayici import zamanlayiciyi_baslat
 
@@ -43,6 +44,7 @@ app.include_router(gorseller.router)
 app.include_router(stil.router)
 app.include_router(uretim.router)
 app.include_router(yol_haritasi.router)
+arayuzu_ekle(app)  # /web
 
 
 @app.exception_handler(DataError)

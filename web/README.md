@@ -4,7 +4,9 @@ React, npm veya derleme yok. Dosyalar tarayıcıda doğrudan çalışıyor.
 
 ## Çalıştırma
 
-`index.html` dosyasına çift tıklaman yeterli. VS Code'da **Live Server** eklentisiyle de açabilirsin (sağ tık → Open with Live Server).
+En kolayı: backend'i çalıştır, `http://localhost:8000/web` adresini aç. Ayar gerekmez.
+
+Arayüzü geliştirirken VS Code'da **Live Server** ile de açabilirsin (sağ tık → Open with Live Server). Aşağıdaki ayarlar sadece bu yolda geçerli.
 
 ## Ayarlar
 

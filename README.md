@@ -111,7 +111,7 @@ uv run alembic upgrade head
 ## Çalıştırma
 
 ```powershell
-uv run fastapi dev src/content_creator/main.py   # API sunucusu → http://127.0.0.1:8000/docs
+uv run fastapi dev src/content_creator/main.py   # web → http://localhost:8000/web , API → http://localhost:8000/docs
 uv run scripts/yukle.py                          # bilgi tabanını doldur (README + src + veri/ görüntüleri)
 uv run scripts/eval.py                           # RAG kalitesini ölç (23 soru)
 ```
@@ -239,7 +239,7 @@ Gereksinim: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (W
 ```powershell
 Copy-Item .env.example .env     # anahtarları doldur (Docker da bu dosyayı okur)
 docker compose build            # imajı oluştur (ilk sefer ~10-15 dk, torch iniyor)
-docker compose up -d            # API → http://localhost:8000/docs
+docker compose up -d            # web → http://localhost:8000/web , API → http://localhost:8000/docs
 ```
 
 | Komut | Ne yapar |
