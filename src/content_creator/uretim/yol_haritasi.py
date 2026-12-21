@@ -20,16 +20,20 @@ def yol_haritasi_hazirla(sure: str, platformlar: list[str], gorsel: bool,
                          bugun: date | None = None) -> tuple[str, int]:
     """İşi ve boş yol haritası kaydını açar. Dönen: (is_id, yol_haritasi_id)."""
     try:
-        is_id = is_olustur("yol_haritasi")  # çalışan varsa isler_tek_yol_haritasi_idx engeller
-    except IntegrityError:
-        raise ZatenCalisiyor from None
-    with engine.begin() as b:
-        yol_haritasi_id = b.execute(
-            text("INSERT INTO yol_haritalari (sure, platformlar, gorsel, baslangic) "
-                 "VALUES (:sure, :platformlar, :gorsel, :baslangic) RETURNING id"),
-            {"sure": sure, "platformlar": platformlar, "gorsel": gorsel,
-             "baslangic": bugun or date.today()},
-        ).scalar_one()
+        # Kayıt önce, iş sonra açılır: iş açılamazsa (çalışan var) kayıt da geri alınır,
+        # kayıt açılamazsa ortada sonsuza kadar "bekliyor" kalan bir iş olmaz
+        with engine.begin() as b:
+            yol_haritasi_id = b.execute(
+                text("INSERT INTO yol_haritalari (sure, platformlar, gorsel, baslangic) "
+                     "VALUES (:sure, :platformlar, :gorsel, :baslangic) RETURNING id"),
+                {"sure": sure, "platformlar": platformlar, "gorsel": gorsel,
+                 "baslangic": bugun or date.today()},
+            ).scalar_one()
+            is_id = is_olustur("yol_haritasi")
+    except IntegrityError as hata:
+        if "isler_tek_yol_haritasi_idx" in str(hata):
+            raise ZatenCalisiyor from None
+        raise
     return is_id, yol_haritasi_id
 
 
