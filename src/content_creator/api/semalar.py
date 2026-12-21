@@ -97,3 +97,15 @@ class Ornek(BaseModel):
     platform: str
     metin: str
     olusturma: datetime
+
+
+# --- Üretim ---
+class IsBasladi(BaseModel):
+    """202 cevabı: iş arka planda başladı, durumu GET /isler/{is_id} ile izlenir."""
+    is_id: str
+
+
+class UretimGirdi(BaseModel):
+    konu: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+    platform: Platform
+    gorsel: bool = False
