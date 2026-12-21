@@ -5,6 +5,9 @@ from content_creator.modeller.embed import vektorle
 
 
 def parcalari_kaydet(kaynak: str, metinler: list[str]) -> int:
+    if not metinler:
+        kaynagi_sil(kaynak)  # dosya boşaldıysa eski parçaları da kalmasın
+        return 0
     vektorler = vektorle(metinler)
     satirlar = [
         {"kaynak": kaynak, "sira": i, "metin": m, "embedding": str(v)}

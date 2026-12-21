@@ -8,6 +8,17 @@ from content_creator.rag.ozetle import dosya_ozetle
 from content_creator.rag.parcala import kod_parcala, metin_parcala
 
 
+def _metne_cevir(veri: bytes) -> str:
+    if veri.startswith((b"\xff\xfe", b"\xfe\xff")):  # PowerShell'in ">" çıktısı UTF-16 olabilir
+        metin = veri.decode("utf-16", errors="replace")
+    else:
+        try:
+            metin = veri.decode("utf-8-sig")  # -sig: varsa baştaki görünmez BOM işaretini atar
+        except UnicodeDecodeError:
+            metin = veri.decode("cp1254", errors="replace")  # eski Windows Türkçe kodlaması
+    return metin.replace("\x00", "")  # Postgres metinde NUL karakteri kabul etmez
+
+
 def kod_parcalari(kaynak: str, metin: str) -> list[str]:
     try:
         ozet = dosya_ozetle(kaynak, metin)
@@ -35,9 +46,13 @@ def metin_parcalari(kaynak: str, metin: str) -> list[str]:
 def metni_al(kaynak: str, metin: str) -> int:
     if not metin.strip():
         return 0
+    parcalar = []
     if kaynak.endswith(".py"):
-        parcalar = kod_parcalari(kaynak, metin)
-    else:
+        try:
+            parcalar = kod_parcalari(kaynak, metin)
+        except SyntaxError:  # yarım kalmış veya Python 2 kodu: düz metin gibi işle
+            print(f"  {kaynak} Python olarak ayrıştırılamadı, düz metin olarak işleniyor")
+    if not parcalar:  # .py değil, ayrıştırılamadı ya da sadece yorum satırı içeriyor
         parcalar = metin_parcalari(kaynak, metin)
     return parcalari_kaydet(kaynak, parcalar)
 
@@ -81,7 +96,7 @@ def yuklenen_dosyayi_al(ad: str, veri: bytes, ilerle: Ilerle) -> dict:
             adet = gorselleri_al([yol], [kaynak])[kaynak]
     elif uzanti in METIN_UZANTILARI:
         ilerle("Metin parçalanıyor", 20)
-        adet = metni_al(kaynak, veri.decode("utf-8", errors="replace"))
+        adet = metni_al(kaynak, _metne_cevir(veri))
     else:
         raise ValueError(f"'{uzanti or ad}' türündeki dosyalar henüz bilgi tabanına işlenemiyor")
     return {"kaynak": kaynak, "parca_sayisi": adet}
