@@ -1,0 +1,50 @@
+name: Testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testler-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:  # her çalıştırmada sıfırdan açılan geçici veritabanı
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:test@localhost:5432/test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Paketleri kur (GPU paketleri hariç; testlerde modeller sahte)
+        run: |
+          uv venv --python 3.12
+          uv export --frozen --no-hashes --no-emit-project \
+            --prune torch --prune torchvision --prune sentence-transformers \
+            --prune transformers --prune accelerate --prune bitsandbytes -o /tmp/paketler.txt
+          uv pip install -r /tmp/paketler.txt "pytest>=8,<10" "ruff>=0.14"
+      - name: Söz dizimi ve tanımsız isim kontrolü
+        run: uv run --no-sync ruff check --select E9,F63,F7,F82 src scripts evals tests migrations
+      - name: Migration zinciri tek mi
+        run: test "$(DATABASE_URL=$TEST_DATABASE_URL PYTHONPATH=src uv run --no-sync alembic heads | wc -l)" -eq 1
+      - name: Testler
+        run: uv run --no-sync pytest -q
+      - name: Web arayüzü söz dizimi
+        run: find web/js -name '*.js' -print0 | xargs -0 -n1 node --check
