@@ -116,6 +116,19 @@ uv run scripts/yukle.py                          # bilgi tabanını doldur (READ
 uv run scripts/eval.py                           # RAG kalitesini ölç (23 soru)
 ```
 
+### Testler
+
+Testler her çalıştırmada tabloları **boşaltır**; bu yüzden `.env`'deki veritabanını kullanmaz, bilgisayarındaki geçici bir Postgres'i ister (uzak adresleri reddeder). Yapay zekâ modelleri sahtedir, kota harcanmaz.
+
+```powershell
+docker run -d --rm --name test-db -e POSTGRES_PASSWORD=test -e POSTGRES_DB=test -p 5433:5432 pgvector/pgvector:pg16
+$env:TEST_DATABASE_URL = "postgresql://postgres:test@localhost:5433/test"
+uv run --with pytest pytest
+docker stop test-db
+```
+
+Aynı testler her push ve PR'da GitHub Actions'ta kendiliğinden çalışır (`.github/workflows/testler.yml`).
+
 Paket kurarken (`uv sync`, `uv add`) sunucuyu kapat; yoksa dosya izleyici `.venv` değişikliklerinde sunucuyu yeniden başlatmaya çalışır.
 
 Şema değişikliği (SQL Editor'de elle `CREATE` / `ALTER` yapılmaz):
