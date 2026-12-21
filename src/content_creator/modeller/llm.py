@@ -1,6 +1,8 @@
 import os
+import re
 import time
 
+import httpx
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
@@ -34,6 +36,18 @@ def _json_ayikla(metin: str) -> str:
     return metin.strip()
 
 
+def _bekleme_suresi(hata: errors.APIError, deneme_no: int) -> float | None:
+    """Tekrar denemeden önce kaç saniye beklenecek? None: beklemek işe yaramaz (günlük kota bitti)."""
+    if hata.code != 429:
+        return 2 ** deneme_no
+    ayrinti = str(hata.details)
+    if "PerDay" in ayrinti:
+        return None
+    # Dakikalık kota: Google kaç saniye sonra denememiz gerektiğini "retryDelay" alanında söylüyor
+    eslesme = re.search(r"retryDelay\W+(\d+)", ayrinti)
+    return min(max(int(eslesme.group(1)) + 1, 5), 60) if eslesme else 20
+
+
 def uret(rol: str, icerik: str, sistem: str | None = None,
          sicaklik: float = 0.7, sema: type[BaseModel] | None = None,
          deneme: int = 3):
@@ -62,10 +76,15 @@ def uret(rol: str, icerik: str, sistem: str | None = None,
             if hata.code not in TEKRAR_DENENEBILIR:
                 raise
             son_hata = hata
-            time.sleep(2 ** i)
-    raise RuntimeError(
-        f"{deneme} deneme başarısız. Son hata {son_hata.code}: {son_hata.message}"
-    ) from son_hata
+            bekleme = _bekleme_suresi(hata, i)
+            if bekleme is None:
+                raise RuntimeError("Gemini günlük kotası doldu, yarın tekrar dene") from hata
+        except httpx.TransportError as hata:  # zaman aşımı veya bağlantı kopması
+            son_hata = hata
+            bekleme = 2 ** i
+        if i < deneme - 1:  # son denemeden sonra beklemenin anlamı yok
+            time.sleep(bekleme)
+    raise RuntimeError(f"{deneme} deneme başarısız. Son hata: {son_hata}") from son_hata
 
 
 def istek_at(rol: str, icerik, ayar: types.GenerateContentConfig, deneme: int = 3):
