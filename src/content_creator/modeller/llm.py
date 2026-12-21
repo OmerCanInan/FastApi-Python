@@ -88,6 +88,7 @@ def uret(rol: str, icerik: str, sistem: str | None = None,
 
 
 def istek_at(rol: str, icerik, ayar: types.GenerateContentConfig, deneme: int = 3):
+    """Agent isteği. Kullanıcı ekranda beklediği için kota beklemesi uret()'teki gibi uzun değil."""
     son_hata = None
     for i in range(deneme):
         try:
@@ -98,7 +99,8 @@ def istek_at(rol: str, icerik, ayar: types.GenerateContentConfig, deneme: int = 
             if hata.code not in TEKRAR_DENENEBILIR:
                 raise
             son_hata = hata
+        except httpx.TransportError as hata:  # zaman aşımı veya bağlantı kopması
+            son_hata = hata
+        if i < deneme - 1:
             time.sleep(2 ** i)
-    raise RuntimeError(
-        f"{deneme} deneme başarısız. Son hata {son_hata.code}: {son_hata.message}"
-    ) from son_hata
+    raise RuntimeError(f"{deneme} deneme başarısız. Son hata: {son_hata}") from son_hata

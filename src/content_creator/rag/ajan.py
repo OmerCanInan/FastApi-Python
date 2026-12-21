@@ -98,6 +98,8 @@ def ajan_cevapla(soru: str) -> dict:
         cevap = istek_at("hafif", gecmis, AYAR)
         if not cevap.function_calls:
             metin, kaynaklar = _kaynaklari_ayikla(cevap.text or "", bulunanlar)
+            if not metin:
+                raise ValueError("Model boş cevap döndü")
             return {"cevap": metin, "kaynaklar": kaynaklar,
                     "aramalar": aramalar, "istek_sayisi": adim}
 
