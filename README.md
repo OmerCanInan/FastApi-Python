@@ -38,6 +38,13 @@ Kişiselleştirme iki katmanlı, model eğitimi yok:
 | `GET` | `/dosyalar` | Yüklenen dosyaların listesi |
 | `GET` | `/dosyalar/{id}/link?sure=` | Dosya için süreli imzalı link (60–3600 sn) |
 | `POST` | `/sor` | Bilgi tabanına soru sorar, kaynaklı cevap döner. Model cevap veremezse `503` |
+| `POST` | `/uretim` | Konu + platformdan tek gönderi üretir (arka plan işi) → `202 {is_id}` |
+| `POST` | `/yol-haritasi` | 1 günlük / 1 haftalık (Pzt, Çar, Cum) plan yapar ve içerikleri üretir → `202 {is_id}`, çalışan varsa `409` |
+| `GET` | `/yol-haritalari`, `/yol-haritalari/{id}` | Yol haritaları; tekil istekte gün gün öğeler |
+| `GET`, `POST` | `/gorseller` | Üretilen görseller; içerik için yeni görsel (arka plan işi) |
+| `GET` | `/isler`, `/isler/{id}` | Arka plan işlerinin durumu ve ilerlemesi |
+| `GET`, `PUT` | `/stil` | Ton, emoji, hashtag sayısı, yasaklı ifadeler |
+| `GET`, `POST`, `DELETE` | `/stil/ornekler` | Üslup için kullanıcının kendi örnek gönderileri |
 
 Swagger arayüzü: `http://127.0.0.1:8000/docs`
 
@@ -51,6 +58,16 @@ Soru:     soru → anlam araması (pgvector) + kelime araması (tsvector) → RR
 - Kod dosyaları AST ile fonksiyon / sınıf bazında bölünür; her parçaya dosya özeti ve fonksiyon açıklaması eklenir.
 - Cevap modeli sadece verilen parçaları kullanır; cevap yoksa "Bilgi tabanında bu bilgi yok." der.
 - Kalite 20 soruluk bir eval setiyle ölçülür (`scripts/eval.py`, hakem model + kaynak kontrolü).
+
+### İçerik üretimi
+
+```
+konu → bilgi tabanı parçaları + stil talimatı + platform kuralları → yazar model
+     → kod denetimi (uzunluk, hashtag, yasaklı ifade) → eleştirmen model → en fazla 3 tur → taslak (+ görsel)
+```
+
+Haftalık otomatik üretim: uygulama açıkken, son başarılı haftalık planın üstünden 7 gün geçince aynı platformlarla yenisi başlar.
+Hiç haftalık plan başlatılmadıysa çalışmaz; `.env`'de `HAFTALIK_URETIM=0` ile kapatılır.
 
 ### Görüntü
 
@@ -139,7 +156,14 @@ FastApi-Python/
 │   │   ├── arama.py                 # anlam + kelime araması, RRF
 │   │   └── cevap.py                 # kaynaklı cevap üretimi
 │   ├── uretim/                      # ÜRETİM: içerik ve görsel üretimi
-│   │   └── gorseller.py             # görsel üret → depoya ve DB'ye kaydet
+│   │   ├── planlayici.py            # konu takvimi
+│   │   ├── stil.py, platform.py     # yazara verilen talimatlar ve kod denetimi
+│   │   ├── yazar.py                 # yazar + eleştirmen döngüsü
+│   │   ├── icerik.py                # gönderiyi üret ve kaydet
+│   │   ├── gorsel_adimi.py          # içerikten görsel prompt'u, görseli içeriğe bağlama
+│   │   ├── gorseller.py             # görsel üret → depoya ve DB'ye kaydet
+│   │   ├── yol_haritasi.py          # plan + bütün öğelerin üretimi
+│   │   └── zamanlayici.py           # haftalık otomatik üretim
 │   ├── modeller/                    # ARAÇLAR: yapay zekâ modelleri
 │   │   ├── llm.py                   # Gemini
 │   │   ├── embed.py                 # bge-m3
