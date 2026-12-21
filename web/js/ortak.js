@@ -145,6 +145,14 @@ async function yukleniyorGoster(kap, is, satir = 3) {
   }
 }
 
+// İş bitti ama bakılması gereken noktalar var (ör. görsel üretilemedi, metin sınırı aşıyor)
+function uyariListesi(is) {
+  const uyarilar = (is.sonuc && is.sonuc.uyarilar) || [];
+  if (!uyarilar.length) return null;
+  return el('div', { class: 'uyari uyari-dikkat', role: 'status' },
+    el('div', {}, el('strong', {}, t('app.warningsTitle')), el('ul', {}, uyarilar.map((u) => el('li', {}, u)))));
+}
+
 function onizlemeKarti(icerik, gorsel) {
   const metin = icerik.metin || '';
   const sinir = PLATFORM_SINIRLARI[icerik.platform] || 3000;
@@ -180,6 +188,7 @@ function isKarti(is, baslik) {
     el('div', { class: 'ilerleme-cubuk' }, el('div', { class: 'ilerleme-dolgu', style: { width: yuzde + '%' } })),
     aktif ? el('div', { class: 'soluk' }, t('app.cannotCancelJob')) : null,
     is.durum === 'hata' && is.hata ? el('div', { class: 'uyari uyari-hata' }, is.hata) : null,
+    uyariListesi(is),
   );
 }
 

@@ -24,6 +24,7 @@ window.METINLER = {
     "unexpectedError": "Beklenmeyen bir sunucu hatası oluştu.",
     "networkError": "Sunucuya bağlanılamadı. Backend çalışıyor mu kontrol edin.",
     "validationError": "Lütfen işaretlenen alanları kontrol edin.",
+    "warningsTitle": "Göz atman iyi olur:",
     "plannedEndpoint": "Bu özellik için gereken backend endpoint'i henüz geliştirme aşamasında (Planlı)."
   },
   "nav": {

@@ -41,7 +41,7 @@ const takip = isTakibi({
     else if (is.durum === 'hata') temizleVeEkle(cevap, hataKutusu(is.hata || t('app.unexpectedError')));
     else ilerlemeGoster(is);
   },
-  bitti: (is) => sonucuGoster(cevap, is.sonuc && is.sonuc.icerik_id),
+  bitti: (is) => sonucuGoster(cevap, is),
 });
 
 async function uret(istek) {
@@ -71,7 +71,8 @@ async function uret(istek) {
   }
 }
 
-async function sonucuGoster(kutu, icerikId) {
+async function sonucuGoster(kutu, is) {
+  const icerikId = is.sonuc && is.sonuc.icerik_id;
   if (!icerikId) return temizleVeEkle(kutu, hataKutusu(t('app.unexpectedError')));
   try {
     const [icerik, gorseller] = await Promise.all([api.icerik(icerikId), api.gorseller().catch(() => [])]);
@@ -91,6 +92,7 @@ async function sonucuGoster(kutu, icerikId) {
       }
     });
     temizleVeEkle(kutu,
+      uyariListesi(is),
       onizlemeKarti(icerik, gorsel),
       el('div', { class: 'satir' },
         icerik.durum === 'taslak' ? onayBtn : durumRozeti(icerik.durum),
@@ -101,7 +103,7 @@ async function sonucuGoster(kutu, icerikId) {
     sohbet.basaKaydir(kutu);
     bekleyenleriYaz();
   } catch (hata) {
-    temizleVeEkle(kutu, hataKutusu(hata, () => sonucuGoster(kutu, icerikId)));
+    temizleVeEkle(kutu, hataKutusu(hata, () => sonucuGoster(kutu, is)));
   }
 }
 
