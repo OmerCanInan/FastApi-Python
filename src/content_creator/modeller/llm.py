@@ -24,7 +24,10 @@ LLM_MODELLERI = {
     "elestirmen": os.environ["GEMINI_MODEL_ELESTIRMEN"],
 }
 
-TEKRAR_DENENEBILIR = {429, 500, 503}
+TEKRAR_DENENEBILIR = {429, 500, 502, 503, 504}
+
+# Arka plan işlerinde (uzun gönderi yazma) model 60 saniyeden uzun düşünebiliyor
+UZUN_ISTEK = types.HttpOptions(timeout=120_000, retry_options=types.HttpRetryOptions(attempts=1))
 
 
 def _json_ayikla(metin: str) -> str:
@@ -48,6 +51,12 @@ def _bekleme_suresi(hata: errors.APIError, deneme_no: int) -> float | None:
     return min(max(int(eslesme.group(1)) + 1, 5), 60) if eslesme else 20
 
 
+def _hata_ozeti(hata: Exception, deneme: int) -> str:
+    """Web arayüzünde de görünen kısa mesaj; ayrıntı terminaldeki hata zincirinde kalır."""
+    kod = hata.code if isinstance(hata, errors.APIError) else "bağlantı hatası"
+    return f"Gemini {deneme} denemede de cevap vermedi ({kod}), biraz sonra tekrar dene"
+
+
 def uret(rol: str, icerik: str, sistem: str | None = None,
          sicaklik: float = 0.7, sema: type[BaseModel] | None = None,
          deneme: int = 3):
@@ -56,6 +65,7 @@ def uret(rol: str, icerik: str, sistem: str | None = None,
         temperature=sicaklik,
         response_mime_type="application/json" if sema else None,
         response_schema=sema,
+        http_options=UZUN_ISTEK,
     )
     son_hata = None
     for i in range(deneme):
@@ -84,7 +94,7 @@ def uret(rol: str, icerik: str, sistem: str | None = None,
             bekleme = 2 ** i
         if i < deneme - 1:  # son denemeden sonra beklemenin anlamı yok
             time.sleep(bekleme)
-    raise RuntimeError(f"{deneme} deneme başarısız. Son hata: {son_hata}") from son_hata
+    raise RuntimeError(_hata_ozeti(son_hata, deneme)) from son_hata
 
 
 def istek_at(rol: str, icerik, ayar: types.GenerateContentConfig, deneme: int = 3):
@@ -103,4 +113,4 @@ def istek_at(rol: str, icerik, ayar: types.GenerateContentConfig, deneme: int = 
             son_hata = hata
         if i < deneme - 1:
             time.sleep(2 ** i)
-    raise RuntimeError(f"{deneme} deneme başarısız. Son hata: {son_hata}") from son_hata
+    raise RuntimeError(_hata_ozeti(son_hata, deneme)) from son_hata
