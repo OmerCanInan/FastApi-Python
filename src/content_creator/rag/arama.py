@@ -81,3 +81,13 @@ def kaynaklari_listele() -> list[str]:
 def kaynagi_sil(kaynak: str) -> int:
     with engine.begin() as b:
         return b.execute(text("DELETE FROM parcalar WHERE kaynak = :kaynak"), {"kaynak": kaynak}).rowcount
+
+
+def kaynagin_parcalari(kaynak: str, adet: int = 4) -> list[dict]:
+    """Bir kaynağın ilk parçaları (arama yapmadan, dosyadaki sırayla)."""
+    with engine.connect() as b:
+        satirlar = b.execute(
+            text("SELECT kaynak, sira, metin FROM parcalar WHERE kaynak = :kaynak ORDER BY sira LIMIT :adet"),
+            {"kaynak": kaynak, "adet": adet},
+        ).all()
+    return [dict(s._mapping) for s in satirlar]
