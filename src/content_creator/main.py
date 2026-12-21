@@ -5,7 +5,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from content_creator.altyapi.isler import yarim_kalanlari_kapat
-from content_creator.api import dosyalar, gorseller, icerikler, isler, sor, stil, uretim
+from content_creator.api import dosyalar, gorseller, icerikler, isler, sor, stil, uretim, yol_haritasi
+from content_creator.uretim.yol_haritasi import yarim_haritalari_kapat
 
 # Tarayıcıdaki web arayüzünün hangi adreslerden istek atabileceği (.env: virgülle ayrılmış liste)
 CORS_ADRESLERI = [
@@ -18,6 +19,7 @@ CORS_ADRESLERI = [
 @asynccontextmanager
 async def yasam_dongusu(app: FastAPI):
     yarim_kalanlari_kapat()  # önceki çalışmada yarıda kalan işler "hata" olsun
+    yarim_haritalari_kapat()
     yield
 
 
@@ -35,6 +37,7 @@ app.include_router(isler.router)
 app.include_router(gorseller.router)
 app.include_router(stil.router)
 app.include_router(uretim.router)
+app.include_router(yol_haritasi.router)
 
 
 @app.get("/", tags=["Sağlık"])

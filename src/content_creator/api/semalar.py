@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
@@ -114,3 +114,29 @@ class UretimGirdi(BaseModel):
 class GorselGirdi(BaseModel):
     icerik_id: int
     tohum: int | None = Field(default=None, ge=0, le=2**31 - 1)  # boşsa rastgele seçilir
+
+
+# --- Yol haritası ---
+class YolHaritasiGirdi(BaseModel):
+    sure: Literal["hafta", "gun"] = "hafta"
+    platformlar: list[Platform] = Field(min_length=1)  # platformu her zaman kullanıcı seçer
+    gorsel: bool = False
+
+
+class YolHaritasiOzeti(BaseModel):
+    id: int
+    sure: str
+    baslangic: date
+    durum: str
+    olusturma: datetime
+
+
+class YolHaritasiOgesi(BaseModel):
+    tarih: date
+    platform: str
+    konu: str
+    icerik_id: int | None  # henüz üretilmediyse veya üretilemediyse boş
+
+
+class YolHaritasi(YolHaritasiOzeti):
+    ogeler: list[YolHaritasiOgesi]
