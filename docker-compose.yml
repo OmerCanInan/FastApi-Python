@@ -4,7 +4,8 @@ services:
     image: content-creator-api
     env_file: .env
     ports:
-      - "8000:8000"
+      # 127.0.0.1: sadece bu bilgisayardan erişilir. Giriş sistemi yokken ağa açma
+      - "127.0.0.1:8000:8000"
     volumes:
       - hf-cache:/cache/huggingface
       - ./veri:/app/veri
