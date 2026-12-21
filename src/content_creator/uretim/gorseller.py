@@ -31,5 +31,10 @@ def gorsel_uret_ve_kaydet(prompt: str, referanslar: list[str] | None = None,
         ).first()
         if satir is not None:
             s3.put_object(Bucket=BUCKET, Key=anahtar, Body=resim, ContentType="image/jpeg")
+            gorsel_id = satir.id
+        else:  # birebir aynı görsel daha önce kaydedilmiş: onun id'sini kullan
+            gorsel_id = baglanti.execute(
+                text("SELECT id FROM uretilen_gorseller WHERE hash = :hash"), {"hash": ozet}
+            ).scalar_one()
 
-    return {"tohum": tohum, "depo_anahtari": anahtar, "yeni": satir is not None}
+    return {"id": gorsel_id, "tohum": tohum, "depo_anahtari": anahtar, "yeni": satir is not None}

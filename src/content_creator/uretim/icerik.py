@@ -3,6 +3,7 @@ from sqlalchemy import text
 
 from content_creator.altyapi.db import engine
 from content_creator.altyapi.isler import Ilerle
+from content_creator.uretim.gorsel_adimi import icerige_gorsel_uret
 from content_creator.uretim.yazar import gonderi_yaz
 
 BASLIK_SINIRI = 100  # api/semalar.py: IcerikGirdi.baslik en fazla 100 karakter
@@ -31,5 +32,9 @@ def icerik_uret(konu: str, platform: str, gorsel: bool, ilerle: Ilerle,
     icerik_id = _kaydet(konu, platform, sonuc["metin"])
     uyarilar = list(sonuc["uyarilar"])
     if gorsel:
-        uyarilar.append("Görsel üretimi henüz bağlı değil; sadece metin üretildi")
+        ilerle("Görsel üretiliyor", 90)
+        try:
+            icerige_gorsel_uret(icerik_id)
+        except Exception as hata:  # metin hazır ve kayıtlı; görsel hatası onu çöpe atmasın
+            uyarilar.append(f"Görsel üretilemedi: {hata}")
     return {"icerik_id": icerik_id, "kaynaklar": sonuc["kaynaklar"], "uyarilar": uyarilar}

@@ -109,3 +109,8 @@ class UretimGirdi(BaseModel):
     konu: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
     platform: Platform
     gorsel: bool = False
+
+
+class GorselGirdi(BaseModel):
+    icerik_id: int
+    tohum: int | None = Field(default=None, ge=0, le=2**31 - 1)  # boşsa rastgele seçilir

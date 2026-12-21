@@ -1,9 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, BackgroundTasks, HTTPException
 from sqlalchemy import text
 
 from content_creator.altyapi.db import engine
 from content_creator.altyapi.depo import BUCKET, s3
-from content_creator.api.semalar import Gorsel
+from content_creator.altyapi.isler import calistir, is_olustur
+from content_creator.api.semalar import Gorsel, GorselGirdi, IsBasladi
+from content_creator.uretim.gorsel_adimi import gorsel_gorevi, icerik_getir
 
 router = APIRouter(prefix="/gorseller", tags=["Görseller"])
 
@@ -29,3 +31,12 @@ def gorselleri_listele() -> list[Gorsel]:
         alanlar = {k: v for k, v in s._mapping.items() if k != "depo_anahtari"}
         gorseller.append(Gorsel(**alanlar, link=link))
     return gorseller
+
+
+@router.post("", status_code=202)
+def gorsel_uretimi_baslat(girdi: GorselGirdi, arka_plan: BackgroundTasks) -> IsBasladi:
+    if icerik_getir(girdi.icerik_id) is None:
+        raise HTTPException(status_code=404, detail="İçerik bulunamadı")
+    is_id = is_olustur("gorsel")
+    arka_plan.add_task(calistir, is_id, gorsel_gorevi, girdi.icerik_id, girdi.tohum)
+    return IsBasladi(is_id=is_id)
