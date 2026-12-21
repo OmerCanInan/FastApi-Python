@@ -26,8 +26,39 @@ LLM_MODELLERI = {
 
 TEKRAR_DENENEBILIR = {429, 500, 502, 503, 504}
 
-# Arka plan işlerinde (uzun gönderi yazma) model 60 saniyeden uzun düşünebiliyor
-UZUN_ISTEK = types.HttpOptions(timeout=120_000, retry_options=types.HttpRetryOptions(attempts=1))
+MODEL_MOLASI = 600  # yetişemeyen model bu kadar saniye atlanır, işler "hafif" modelle sürer
+_molada: dict[str, float] = {}  # model adı → molanın biteceği an (time.monotonic)
+
+
+def _model_sec(rol: str) -> str:
+    """Rolün modeli; molada ise yedek olarak "hafif" model."""
+    model = LLM_MODELLERI[rol]
+    return LLM_MODELLERI["hafif"] if time.monotonic() < _molada.get(model, 0) else model
+
+
+def _molaya_al(model: str, sebep: str) -> bool:
+    """Yedeğe geçilebiliyorsa True. Modelin kendisi zaten "hafif" ise yedeği yoktur."""
+    if model == LLM_MODELLERI["hafif"]:
+        return False
+    _molada[model] = time.monotonic() + MODEL_MOLASI
+    print(f"  {model}: {sebep}; {MODEL_MOLASI // 60} dakika {LLM_MODELLERI['hafif']} kullanılacak")
+    return True
+
+
+def _ayar_kur(rol: str, model: str, sistem: str | None, sicaklik: float,
+              sema: type[BaseModel] | None) -> types.GenerateContentConfig:
+    # Yazar için az düşünme yeterli: varsayılan "medium" cevabı çok geciktiriyor.
+    # thinking_level Gemini 3 ve sonrasında var; diğer roller modelin varsayılanıyla kalır.
+    dusunme = None
+    if rol == "yazar" and model == LLM_MODELLERI["yazar"] and model.startswith("gemini-3"):
+        dusunme = types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW)
+    return types.GenerateContentConfig(
+        system_instruction=sistem,
+        temperature=sicaklik,
+        response_mime_type="application/json" if sema else None,
+        response_schema=sema,
+        thinking_config=dusunme,
+    )
 
 
 def _json_ayikla(metin: str) -> str:
@@ -60,18 +91,12 @@ def _hata_ozeti(hata: Exception, deneme: int) -> str:
 def uret(rol: str, icerik: str, sistem: str | None = None,
          sicaklik: float = 0.7, sema: type[BaseModel] | None = None,
          deneme: int = 3):
-    ayar = types.GenerateContentConfig(
-        system_instruction=sistem,
-        temperature=sicaklik,
-        response_mime_type="application/json" if sema else None,
-        response_schema=sema,
-        http_options=UZUN_ISTEK,
-    )
     son_hata = None
     for i in range(deneme):
+        model = _model_sec(rol)
         try:
             cevap = client.models.generate_content(
-                model=LLM_MODELLERI[rol], contents=icerik, config=ayar
+                model=model, contents=icerik, config=_ayar_kur(rol, model, sistem, sicaklik, sema)
             )
             if not cevap.text:
                 sebep = cevap.candidates[0].finish_reason if cevap.candidates else "aday yok"
@@ -86,11 +111,17 @@ def uret(rol: str, icerik: str, sistem: str | None = None,
             if hata.code not in TEKRAR_DENENEBILIR:
                 raise
             son_hata = hata
+            if (hata.code == 504 or (hata.code == 503 and i > 0)) and _molaya_al(model, f"{hata.code} hatası"):
+                continue
             bekleme = _bekleme_suresi(hata, i)
             if bekleme is None:
+                if _molaya_al(model, "günlük kotası doldu"):  # her modelin kotası ayrı
+                    continue
                 raise RuntimeError("Gemini günlük kotası doldu, yarın tekrar dene") from hata
         except httpx.TransportError as hata:  # zaman aşımı veya bağlantı kopması
             son_hata = hata
+            if isinstance(hata, httpx.TimeoutException) and _molaya_al(model, "zaman aşımı"):
+                continue
             bekleme = 2 ** i
         if i < deneme - 1:  # son denemeden sonra beklemenin anlamı yok
             time.sleep(bekleme)
