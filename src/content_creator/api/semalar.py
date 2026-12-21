@@ -4,9 +4,12 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, StringConstraints
 
 
+Platform = Literal["linkedin", "instagram", "x"]
+
+
 class IcerikGirdi(BaseModel):
     baslik: str = Field(min_length=3, max_length=100)
-    platform: str
+    platform: Platform
     adet: int = Field(default=1, ge=1, le=10)
 
 
@@ -15,6 +18,7 @@ Durum = Literal["taslak", "onaylandi", "yayinlandi"]
 
 class Icerik(IcerikGirdi):
     id: int
+    platform: str  # eski kayıtlarda listede olmayan bir değer olsa da okunabilsin
     olusturma: datetime
     durum: str
     metin: str = ""
@@ -74,7 +78,6 @@ class Gorsel(BaseModel):
 # --- Stil profili ---
 Ton = Literal["samimi", "resmi", "teknik"]
 EmojiSeviyesi = Literal["yok", "az", "cok"]
-Platform = Literal["linkedin", "instagram", "x"]
 # Baştaki/sondaki boşluklar silinir; boş veya çok uzun ifade kabul edilmez
 YasakliIfade = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 

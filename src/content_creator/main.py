@@ -1,8 +1,10 @@
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 
 from content_creator.altyapi.isler import yarim_kalanlari_kapat
 from content_creator.api import dosyalar, gorseller, icerikler, isler, sor, stil, uretim, yol_haritasi
@@ -41,6 +43,13 @@ app.include_router(gorseller.router)
 app.include_router(stil.router)
 app.include_router(uretim.router)
 app.include_router(yol_haritasi.router)
+
+
+@app.exception_handler(DataError)
+@app.exception_handler(UnicodeEncodeError)
+def gecersiz_veri(istek: Request, hata: Exception) -> JSONResponse:
+    """Veritabanının kabul etmediği değer (ör. NUL karakteri): 500 yerine anlaşılır bir 422."""
+    return JSONResponse(status_code=422, content={"detail": "Gönderilen veri geçersiz karakter veya değer içeriyor"})
 
 
 @app.get("/", tags=["Sağlık"])
