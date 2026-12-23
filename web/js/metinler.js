@@ -149,7 +149,7 @@ window.METINLER = {
     "title": "Dosyalar",
     "description": "Bilgi tabanını beslemek için kod, doküman veya ekran görüntüsü yükleyin.",
     "dropzoneTitle": "Dosyaları buraya sürükleyip bırakın",
-    "dropzoneSubtitle": "veya bilgisayarınızdan dosya seçmek için tıklayın",
+    "dropzoneSubtitle": "veya seçmek için tıklayın: kod, metin, PDF, Word (.docx), ekran görüntüsü",
     "uploading": "Dosya yükleniyor...",
     "duplicateInfo": "Bu dosya zaten yüklü.",
     "uploadSuccess": "Dosya yüklendi ve listeye eklendi.",

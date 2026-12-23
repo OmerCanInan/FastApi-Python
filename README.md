@@ -34,7 +34,7 @@ Kişiselleştirme iki katmanlı, model eğitimi yok:
 | `POST` | `/icerikler` | İçerik oluşturur (Pydantic doğrulama, `adet` 1–10, `durum` = `taslak`) → `201` |
 | `GET` | `/icerikler?platform=&limit=` | İçerikleri listeler (`limit` 1–100, varsayılan 10) |
 | `GET` | `/icerikler/{id}` | Tek içerik, yoksa `404` |
-| `POST` | `/yukle` | Dosyayı depoya, metadata'yı Postgres'e yazar (tek transaction). Aynı hash tekrar gelirse `409` |
+| `POST` | `/yukle` | Dosyayı depoya, metadata'yı Postgres'e yazar (tek transaction). Aynı hash tekrar gelirse `409`. Arka planda bilgi tabanına işler: kod, metin, PDF, Word (.docx), görsel |
 | `GET` | `/dosyalar` | Yüklenen dosyaların listesi |
 | `GET` | `/dosyalar/{id}/link?sure=` | Dosya için süreli imzalı link (60–3600 sn) |
 | `POST` | `/sor` | Bilgi tabanına soru sorar, kaynaklı cevap döner. Model cevap veremezse `503` |

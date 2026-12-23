@@ -33,6 +33,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
+      - name: uv.lock, pyproject.toml ile uyumlu mu
+        run: uv lock --check
       - name: Paketleri kur (GPU paketleri hariç; testlerde modeller sahte)
         run: |
           uv venv --python 3.12

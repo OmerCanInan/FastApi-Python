@@ -7,26 +7,11 @@ import psycopg
 import pytest
 
 from content_creator.altyapi.db import engine
-from content_creator.api import dosyalar
 from content_creator.modeller import llm
 from content_creator.rag import ajan, alim, arama
-from content_creator.rag.ozetle import DosyaOzeti
 
 COK_BUYUK = 10**12
 STIL = {"ton": "samimi", "emoji": "az", "hashtag_sayisi": 3, "yasakli_ifadeler": []}
-
-
-@pytest.fixture
-def yukle(istemci, monkeypatch):
-    monkeypatch.setattr(dosyalar.s3, "put_object", lambda **k: None)
-    monkeypatch.setattr(dosyalar.s3, "delete_object", lambda **k: None)
-    monkeypatch.setattr(alim, "dosya_ozetle", lambda kaynak, metin: DosyaOzeti(genel="g", fonksiyonlar=[]))
-
-    def gonder(ad: str, veri: bytes) -> tuple[dict, dict]:
-        cevap = istemci.post("/yukle", files={"dosya": (ad, veri)})
-        assert cevap.status_code == 201, cevap.text
-        return cevap.json(), istemci.get(f"/isler/{cevap.json()['is_id']}").json()
-    return gonder
 
 
 @pytest.mark.parametrize("ad, veri", [

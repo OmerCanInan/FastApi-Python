@@ -4,6 +4,7 @@ from pathlib import Path
 from content_creator.altyapi.isler import Ilerle
 from content_creator.modeller.gorsel import fotografi_acikla, modeli_bosalt
 from content_creator.rag.arama import parcalari_kaydet
+from content_creator.rag.belge import docx_metni, pdf_metni
 from content_creator.rag.ozetle import dosya_ozetle
 from content_creator.rag.parcala import kod_parcala, metin_parcala
 
@@ -83,6 +84,8 @@ METIN_UZANTILARI = {
     ".js", ".ts", ".jsx", ".tsx", ".html", ".css", ".sql", ".csv", ".cs", ".java",
 }
 
+BELGE_OKUYUCULARI = {".pdf": pdf_metni, ".docx": docx_metni}
+
 
 def yuklenen_dosyayi_al(ad: str, veri: bytes, ilerle: Ilerle) -> dict:
     """/yukle ile gelen dosyayı bilgi tabanına işler (arka plan işi olarak çalışır)."""
@@ -97,6 +100,11 @@ def yuklenen_dosyayi_al(ad: str, veri: bytes, ilerle: Ilerle) -> dict:
     elif uzanti in METIN_UZANTILARI:
         ilerle("Metin parçalanıyor", 20)
         adet = metni_al(kaynak, _metne_cevir(veri))
+    elif uzanti in BELGE_OKUYUCULARI:
+        ilerle("Belge okunuyor", 20)
+        metin = BELGE_OKUYUCULARI[uzanti](veri)
+        ilerle("Metin parçalanıyor", 50)
+        adet = metni_al(kaynak, metin)
     else:
         raise ValueError(f"'{uzanti or ad}' türündeki dosyalar henüz bilgi tabanına işlenemiyor")
     return {"kaynak": kaynak, "parca_sayisi": adet}
