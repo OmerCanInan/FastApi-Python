@@ -1,22 +1,25 @@
 # AI Content Creator
 
-Yüklediğin dosya, proje ve fotoğraflardan öğrenip **her hafta kendi kendine içerik paketi üreten** bir sistem.
+Yüklediğin dosya, kod ve ekran görüntülerinden öğrenip **senin üslubunla sosyal medya içeriği (metin + görsel) üreten** bir sistem.
+İstersen bir haftalık yol haritası çıkarır ve bunu her hafta kendiliğinden tekrarlar.
 Kendi bilgisayarında, kendi API anahtarlarınla çalışır (self-hosted). Bütçe sıfır: ücretsiz katmanlar ve açık kaynak modeller.
 
-> **Durum:** Faz 1 (eğitim) · Hafta 4 (görüntü) tamamlandı, RAG eval 19/23 · Sırada Hafta 5 (agent'lar, testler, Docker).
+> **Durum:** Planlanan ilk sürümün (MVP) kodu tamamlandı: bilgi tabanı, agent ile soru-cevap, içerik ve görsel üretimi, yol haritası, haftalık otomatik üretim ve web arayüzü.
+> RAG eval: agent 19/23, sabit akış 17/23. Testler her push'ta GitHub Actions'ta çalışır.
 
 ---
 
-## Hedef mimari
+## Mimari
 
 ```
-Kaynaklar (kod, metin, oyun / uygulama ekran görüntüleri)
-   │  dizüstü (RTX 3050, 4 GB): bge-m3 embedding, Qwen3-VL-2B (4-bit) görüntü açıklama
+Kaynaklar (kod, metin, PDF, Word, ekran görüntüleri)
+   │  yerelde: bge-m3 embedding, Qwen3-VL-2B (4-bit) görüntü açıklama
    ▼
-Neon (Postgres + pgvector + tsvector)  ◄──►  FastAPI backend  ◄──  web arayüzü (stil ayarları)
-   ▲                                              │
-   │                                              ▼
-GitHub Actions (haftalık cron) ──► Gemini (metin) · Cloudflare Workers AI (görsel) · Neon Object Storage
+Neon Postgres (pgvector + tsvector)  ◄──►  FastAPI backend  ◄──  web arayüzü (/web)
+                                             │        ▲
+                                             │        └── uygulama içi haftalık zamanlayıcı
+                                             ▼
+         Gemini (metin) · Cloudflare Workers AI (görsel) · Neon Object Storage (dosyalar)
 ```
 
 Kişiselleştirme iki katmanlı, model eğitimi yok:
@@ -24,40 +27,42 @@ Kişiselleştirme iki katmanlı, model eğitimi yok:
 
 ---
 
-## Şu an çalışan kısım
+## Özellikler
 
 ### API
 
 | Metot | Endpoint | Ne yapar |
 |---|---|---|
 | `GET` | `/` | Sağlık kontrolü |
-| `POST` | `/icerikler` | İçerik oluşturur (Pydantic doğrulama, `adet` 1–10, `durum` = `taslak`) → `201` |
-| `GET` | `/icerikler?platform=&limit=` | İçerikleri listeler (`limit` 1–100, varsayılan 10) |
-| `GET` | `/icerikler/{id}` | Tek içerik, yoksa `404` |
-| `POST` | `/yukle` | Dosyayı depoya, metadata'yı Postgres'e yazar (tek transaction). Aynı hash tekrar gelirse `409`. Arka planda bilgi tabanına işler: kod, metin, PDF, Word (.docx), görsel |
+| `POST` | `/yukle` | Dosyayı kaydeder ve arka planda bilgi tabanına işler: kod, metin, PDF, Word (.docx), görsel. Aynı dosya tekrar gelirse `409` |
 | `GET` | `/dosyalar` | Yüklenen dosyaların listesi |
 | `GET` | `/dosyalar/{id}/link?sure=` | Dosya için süreli imzalı link (60–3600 sn) |
-| `POST` | `/sor` | Bilgi tabanına soru sorar, kaynaklı cevap döner. Model cevap veremezse `503` |
+| `DELETE` | `/dosyalar/{id}` | Dosyayı, depodaki kopyasını ve bilgi tabanındaki parçalarını siler |
+| `POST` | `/sor` | Agent bilgi tabanında arar, kaynaklı cevap döner. Model cevap veremezse `503` |
 | `POST` | `/uretim` | Konu + platformdan tek gönderi üretir (arka plan işi) → `202 {is_id}` |
 | `POST` | `/yol-haritasi` | 1 günlük / 1 haftalık (Pzt, Çar, Cum) plan yapar ve içerikleri üretir → `202 {is_id}`, çalışan varsa `409` |
 | `GET` | `/yol-haritalari`, `/yol-haritalari/{id}` | Yol haritaları; tekil istekte gün gün öğeler |
+| `GET`, `POST` | `/icerikler` | İçerikleri listeler (`?platform=&durum=&limit=`) veya elle ekler |
+| `GET`, `PATCH`, `DELETE` | `/icerikler/{id}` | Tek içerik: getir, metnini / durumunu değiştir, sil |
 | `GET`, `POST` | `/gorseller` | Üretilen görseller; içerik için yeni görsel (arka plan işi) |
 | `GET` | `/isler`, `/isler/{id}` | Arka plan işlerinin durumu ve ilerlemesi |
 | `GET`, `PUT` | `/stil` | Ton, emoji, hashtag sayısı, yasaklı ifadeler |
-| `GET`, `POST`, `DELETE` | `/stil/ornekler` | Üslup için kullanıcının kendi örnek gönderileri |
+| `GET`, `POST` | `/stil/ornekler` | Üslup için kullanıcının kendi örnek gönderileri |
+| `DELETE` | `/stil/ornekler/{id}` | Örnek gönderiyi siler |
 
-Swagger arayüzü: `http://127.0.0.1:8000/docs`
+Swagger arayüzü: `http://localhost:8000/docs`
 
 ### RAG
 
 ```
 Yükleme:  dosya → parçala (markdown / AST) → Gemini fonksiyon açıklaması + dosya özeti → bge-m3 → Neon
-Soru:     soru → anlam araması (pgvector) + kelime araması (tsvector) → RRF → Gemini → cevap + kaynaklar
+Arama:    sorgu → anlam araması (pgvector) + kelime araması (tsvector) → RRF → en iyi 5 parça
+Soru:     soru → agent (Gemini) → en fazla 5 tur, gerektikçe arama → cevap + kaynaklar
 ```
 
 - Kod dosyaları AST ile fonksiyon / sınıf bazında bölünür; her parçaya dosya özeti ve fonksiyon açıklaması eklenir.
 - Cevap modeli sadece verilen parçaları kullanır; cevap yoksa "Bilgi tabanında bu bilgi yok." der.
-- Kalite 20 soruluk bir eval setiyle ölçülür (`scripts/eval.py`, hakem model + kaynak kontrolü).
+- Kalite 23 soruluk bir eval setiyle ölçülür (`evals/rag_eval.py`, hakem model + kaynak kontrolü).
 
 ### İçerik üretimi
 
@@ -83,8 +88,10 @@ Cloudflare Workers AI üzerinde `flux-2-klein-4b` (günde ~95 görsel ücretsiz 
 
 ## Kurulum
 
+Python kurmak istemiyorsan [Docker ile çalıştırma](#docker-ile-çalıştırma) bölümüne geç.
+
 Gereksinimler: Python 3.12, [uv](https://docs.astral.sh/uv/), bir [Neon](https://neon.com) projesi (Postgres + Object Storage bucket'ı), Gemini API anahtarı, Cloudflare hesabı (Workers AI token'ı).
-Görüntü modeli için CUDA destekli bir NVIDIA GPU (torch, `pyproject.toml`'daki cu132 deposundan kurulur).
+Ekran görüntüsü işlemek için CUDA destekli bir NVIDIA GPU gerekir (torch, `pyproject.toml`'daki cu132 deposundan kurulur).
 
 ```powershell
 git clone https://github.com/OmerCanInan/FastApi-Python.git
@@ -98,9 +105,10 @@ uv sync
 cp .env.example .env
 ```
 
-Anahtarlar ve model adları `.env`'den okunur; değiştirdikten sonra sunucuyu yeniden başlat. Stil ayarları ise arayüzden yapılır (Hafta 7).
+Anahtarlar ve model adları `.env`'den okunur; değiştirdikten sonra sunucuyu yeniden başlat. Stil ayarları ise web arayüzünden yapılır.
+Hesabında kullanılabilen Gemini modellerini görmek için: `uv run python scripts/model_listesi.py`
 
-Tabloları Alembic ile oluştur:
+Tabloları Alembic ile oluştur (bu adım atlanırsa sunucu açılmaz):
 
 ```powershell
 uv run alembic upgrade head
@@ -112,9 +120,17 @@ uv run alembic upgrade head
 
 ```powershell
 uv run fastapi dev src/content_creator/main.py   # web → http://localhost:8000/web , API → http://localhost:8000/docs
-uv run scripts/yukle.py                          # bilgi tabanını doldur (README + src + veri/ görüntüleri)
-uv run scripts/eval.py                           # RAG kalitesini ölç (23 soru)
+uv run python scripts/yukle.py                   # isteğe bağlı: bu projenin kendisini bilgi tabanına ekler (README + src + veri/)
+uv run python evals/rag_eval.py --yontem ajan    # RAG kalitesini ölç (23 soru, Gemini kotası harcar)
 ```
+
+İlk kullanım, web arayüzünde:
+
+1. **Dosyalar:** projelerini anlatan dosyaları yükle.
+2. **Stil:** tonu seç ve daha önce **kendi yazdığın** birkaç gönderiyi örnek olarak ekle.
+3. **Ana sayfa:** konuyu yaz, platformu seç, üret. Ya da **Yol Haritası**'ndan bir haftalık plan başlat.
+
+bge-m3 modeli ilk kullanımda iner (~2 GB). İndikten sonra `.env`'de `HF_HUB_OFFLINE=1` yapabilirsin.
 
 ### Testler
 
@@ -128,6 +144,8 @@ docker stop test-db
 ```
 
 Aynı testler her push ve PR'da GitHub Actions'ta kendiliğinden çalışır (`.github/workflows/testler.yml`).
+
+### Geliştirme notları
 
 Paket kurarken (`uv sync`, `uv add`) sunucuyu kapat; yoksa dosya izleyici `.venv` değişikliklerinde sunucuyu yeniden başlatmaya çalışır.
 
@@ -153,21 +171,28 @@ FastApi-Python/
 ├── docs/
 │   ├── sistem_akisi.drawio          # bileşenler arası akış
 │   └── fonksiyon_haritasi.drawio    # dosya dosya fonksiyon görevleri
+├── Dockerfile, docker-compose.yml   # Docker kurulumu
+├── .github/workflows/testler.yml    # her push ve PR'da testler
+├── tests/                           # pytest testleri (sahte modeller, yerel Postgres)
+├── evals/                           # RAG kalite ölçümü: sorular ve hakem
+├── web/                             # web arayüzü (düz HTML/CSS/JS)
 ├── .env.example                     # gerekli ayarların listesi (kopyala → .env)
-├── scripts/                         # elle çalıştırılan araçlar: yukle, eval, model_listesi
+├── scripts/                         # elle çalıştırılan araçlar: yukle, model_listesi, *_deneme
 ├── src/content_creator/
 │   ├── main.py                      # FastAPI app, router'ları birleştirir
 │   ├── api/                         # KAPI: endpoint'ler ve Pydantic şemaları
-│   │   ├── semalar.py
-│   │   ├── icerikler.py             # /icerikler
-│   │   ├── dosyalar.py              # /yukle, /dosyalar, /link
-│   │   └── sor.py                   # /sor (RAG)
+│   │   ├── semalar.py               # istek / cevap biçimleri
+│   │   ├── dosyalar.py, sor.py, icerikler.py, gorseller.py
+│   │   ├── uretim.py, yol_haritasi.py, isler.py, stil.py
+│   │   └── arayuz.py                # web/ klasörünü /web adresinde sunar
 │   ├── rag/                         # BEYİN: bilgi tabanı mantığı
 │   │   ├── alim.py                  # dosya → parça → Neon
+│   │   ├── belge.py                 # PDF ve Word'den metin çıkarma
 │   │   ├── parcala.py               # markdown / boyut / AST ile bölme
 │   │   ├── ozetle.py                # Gemini ile fonksiyon açıklamaları
 │   │   ├── arama.py                 # anlam + kelime araması, RRF
-│   │   └── cevap.py                 # kaynaklı cevap üretimi
+│   │   ├── ajan.py                  # /sor: araç kullanan agent döngüsü
+│   │   └── cevap.py                 # sabit akışlı cevap (eval karşılaştırması için)
 │   ├── uretim/                      # ÜRETİM: içerik ve görsel üretimi
 │   │   ├── planlayici.py            # konu takvimi
 │   │   ├── stil.py, platform.py     # yazara verilen talimatlar ve kod denetimi
@@ -182,8 +207,9 @@ FastApi-Python/
 │   │   ├── embed.py                 # bge-m3
 │   │   ├── gorsel.py                # Qwen3-VL (4-bit, GPU) görüntü okuma
 │   │   └── gorsel_uretici.py        # Cloudflare flux-2-klein-4b görsel üretme
-│   └── altyapi/                     # TEMEL: veritabanı ve depo
+│   └── altyapi/                     # TEMEL: veritabanı, depo ve işler
 │       ├── db.py                    # SQLAlchemy engine (Neon)
+│       ├── isler.py                 # arka plan işleri ve ilerleme takibi
 │       └── depo.py                  # boto3 istemcisi (Neon Object Storage, S3 uyumlu)
 └── veri/                            # yerel veriler (GitHub'a gitmez)
 ```
@@ -204,21 +230,25 @@ Bağımlılık yönü tek taraflı: `main` → `api` → `rag` / `uretim` → `m
 | LLM | Gemini API (google-genai), yapılandırılmış çıktı, retry + timeout |
 | Yerel modeller | bge-m3 (sentence-transformers), Qwen3-VL-2B (transformers, bitsandbytes 4-bit), PyTorch + CUDA 13.2 |
 | Görsel üretim | Cloudflare Workers AI (flux-2-klein-4b), httpx, Pillow |
-| Planlanan | Agent'lar, GitHub Actions, Docker, pytest, stil profili (few-shot), web arayüzü |
+| Belge okuma | pypdf, python-docx |
+| Web arayüzü | Düz HTML, CSS, JavaScript (derleme adımı yok) |
+| Test ve dağıtım | pytest, GitHub Actions, Docker |
 
 ---
 
-## Yol haritası
+## Yapılanlar ve sıradakiler
 
-**Faz 1: Eğitim**
-- [x] **H1:** Ortam, Python temelleri, Git/GitHub. Mini proje: klasör tarayıcı
-- [x] **H2:** HTTP, async, FastAPI, PostgreSQL, nesne depolama, Alembic. Kapı: Swagger'dan yükle, DB'de gör, linkle aç
-- [x] **H3:** LLM, Gemini, embedding, pgvector, hibrit arama, RAG. Kapı: 20 soruda ≥16 doğru ve kaynaklı (17/20)
-- [x] **H4:** Vision (Qwen3-VL), görüntüleri RAG'e bağlama, görsel üretim (Cloudflare flux-2-klein-4b). LoRA yerine few-shot stil kararı
-- [ ] **H5:** Ajanlar, MCP, GitHub Actions cron, Docker, pytest, eval, güvenlik
+- [x] Bilgi tabanı: hibrit arama, kod / metin / PDF / Word / ekran görüntüsü işleme
+- [x] Agent ile kaynaklı soru-cevap ve eval seti
+- [x] Stil profili (few-shot) ve platform kuralları
+- [x] Yazar + eleştirmen döngüsü, görsel üretimi
+- [x] Yol haritası ve haftalık otomatik üretim
+- [x] Web arayüzü, Docker, testler, GitHub Actions
+- [ ] Proje zip'i yükleme, değişmeyen dosyaları yeniden işlememe
+- [ ] Giriş sistemi, dosya boyutu sınırı, loglama, yedekleme
+- [ ] Art arda 2 hafta müdahalesiz çalışma gözlemi
 
-**Faz 2: Production**
-- [ ] **H6–H10:** Kaynak alımı → bilgi tabanı ve stil profili → üretim motoru → otonomi ve web arayüzü → sertleştirme. Kapı: art arda 2 hafta sıfır müdahale
+> **Güvenlik:** Henüz giriş sistemi yok. Uygulamayı kendi bilgisayarında çalıştır, internete veya ortak ağa açma.
 
 ---
 
@@ -227,7 +257,7 @@ Bağımlılık yönü tek taraflı: `main` → `api` → `rag` / `uretim` → `m
 - `.env` ve `veri/` asla commit edilmez.
 - SQL sorguları her zaman `:parametre` yer tutucularıyla yazılır (SQL injection koruması).
 - Şema değişiklikleri sadece Alembic migration'ı ile yapılır; migration ve ilgili kod aynı commit'e girer.
-- Fotoğraflar dış servislere gönderilmez; yerelde açıklanır ve Gemini'ye sadece bu açıklama metni gider. Kod dosyaları özetlenmek için Gemini'ye gönderilir.
+- Fotoğraflar dış servislere gönderilmez; yerelde açıklanır ve Gemini'ye sadece bu açıklama metni gider. Kod dosyaları özetlenmek için, yüklediğin metin ve belgelerin ilgili parçaları da soru cevaplarken ve içerik üretirken Gemini'ye gönderilir.
 - Commit mesajları İngilizce ve Conventional Commits formatında (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `build:`).
 
 ---
@@ -239,6 +269,7 @@ Gereksinim: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (W
 ```powershell
 Copy-Item .env.example .env     # anahtarları doldur (Docker da bu dosyayı okur)
 docker compose build            # imajı oluştur (ilk sefer ~10-15 dk, torch iniyor)
+docker compose run --rm api alembic upgrade head   # tabloları oluştur (sunucudan önce)
 docker compose up -d            # web → http://localhost:8000/web , API → http://localhost:8000/docs
 ```
 
@@ -248,8 +279,8 @@ docker compose up -d            # web → http://localhost:8000/web , API → ht
 | `docker compose logs -f api` | Sunucu loglarını canlı izle |
 | `docker compose down` | Durdur (model cache silinmez) |
 | `docker compose up -d --build` | Kod değiştiyse imajı yenileyip yeniden başlat |
-| `docker compose run --rm api alembic upgrade head` | Migration'ları Docker içinden çalıştır |
+| `docker compose run --rm api alembic upgrade head` | Güncellemeden sonra tabloları son sürüme taşı |
 
 - `.env` imaja **girmez** (`.dockerignore`), sadece çalışırken okunur. `.env`'i değiştirdiysen: `docker compose up -d --force-recreate`
-- bge-m3 modeli ilk `/sor` isteğinde iner (~2 GB) ve `hf-cache` volume'unda saklanır.
+- `.env`'de `HF_HUB_OFFLINE=0` olmalı: bge-m3 modeli ilk kullanımda iner (~2 GB) ve `hf-cache` volume'unda saklanır.
 - Varsayılan olarak CPU'da çalışır.
